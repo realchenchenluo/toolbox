@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe3">
 <title>找找找 · 找到细节，收集惊喜</title>
-<link rel="icon" href="./assets/app-icon.png?v=ui12">
-<link rel="stylesheet" href="./assets/game.css?v=ui12">
-<script defer src="./assets/levels.js?v=ui12"></script>
-<script defer src="./assets/recognition.js?v=ui12"></script>
-<script defer src="./assets/account-save.js?v=ui12"></script>
-<script defer src="./assets/game.js?v=ui12"></script>
+<link rel="icon" href="./assets/app-icon.png?v=ui13">
+<link rel="stylesheet" href="./assets/game.css?v=ui13">
+<script defer src="./assets/levels.js?v=ui13"></script>
+<script defer src="./assets/recognition.js?v=ui13"></script>
+<script defer src="./assets/account-save.js?v=ui13"></script>
+<script defer src="./assets/game.js?v=ui13"></script>
 </head>
 <body>
 <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -24,7 +24,7 @@
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 </defs></svg>
-<header class="masthead"><div class="brand"><img class="brand-icon" src="./assets/app-icon.png?v=ui12" alt="找找找图标"><div><strong>找找找</strong><small>找到细节，收集惊喜</small></div></div><div class="header-actions"><button id="library-button" class="nav-button" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span>我的画册</span></button><button id="help-button" class="help-button" type="button" aria-label="玩法说明">?</button></div></header>
+<header class="masthead"><div class="brand"><img class="brand-icon" src="./assets/app-icon.png?v=ui13" alt="找找找图标"><div><strong>找找找</strong><small>找到细节，收集惊喜</small></div></div><div class="header-actions"><button id="library-button" class="nav-button" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span>我的画册</span></button><button id="help-button" class="help-button" type="button" aria-label="玩法说明">?</button></div></header>
 <main>
 <section id="play-view">
  <div id="account-banner" class="account-banner" hidden><p id="account-notice" class="account-notice"></p><button id="retry-account" type="button" hidden>重试同步</button></div>
@@ -40,10 +40,10 @@
     <div class="board-top"><span class="live-dot"></span><p id="scene-status" role="status">正在准备画面与目标…</p><span class="board-caption">放慢一点，惊喜多一点</span></div>
     <div id="scene-stage" class="scene-stage" aria-busy="true">
      <div id="scene-content" class="scene-content"><img id="scene-image" alt="丛林健身房找物场景" draggable="false"><canvas id="mark-layer" aria-label="轻点或涂出找到的物体"></canvas><div id="hint-region" class="hint-region" aria-hidden="true" hidden></div></div>
-     <div id="scene-loading" class="scene-loading" role="status"><img src="./assets/app-icon.png?v=ui12" alt=""><strong>小世界准备中…</strong><small>正在展开画册。若长时间未就绪，请退出后重新打开。</small></div>
+     <div id="scene-loading" class="scene-loading" role="status"><img src="./assets/app-icon.png?v=ui13" alt=""><strong>小世界准备中…</strong><small>正在展开画册。若长时间未就绪，请退出后重新打开。</small></div>
      <button id="retry-scene" class="retry-button" type="button" hidden>重新加载</button>
     </div>
-    <div class="scene-actions"><button id="enter-explore" class="enter-explore" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><span>展开画面</span></button><button id="exit-explore" class="exit-explore" type="button" hidden>← 返回全图</button><span id="workspace-progress" class="workspace-progress">0 / 40</span><button id="workspace-save" class="workspace-save" type="button" aria-label="保存当前账号进度" hidden>保存</button><button id="hint-button" class="hint-button" type="button" aria-label="提示一个未找到目标的区域">提示</button><button id="clear-hint" class="clear-hint" type="button" hidden>收起</button><div class="zoom-pill"><button id="zoom-out" type="button" aria-label="缩小">−</button><span id="zoom-status">100%</span><button id="zoom-in" type="button" aria-label="放大">＋</button><button id="zoom-reset" type="button" aria-label="还原完整图片">↺</button></div></div>
+    <div class="scene-actions"><button id="enter-explore" class="enter-explore" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><span>展开画面</span></button><button id="exit-explore" class="exit-explore" type="button" hidden>← 返回全图</button><span id="workspace-progress" class="workspace-progress">0 / 40</span><button id="workspace-save" class="workspace-save" type="button" aria-label="保存当前账号进度" hidden>保存</button><button id="hint-button" class="hint-button" type="button" aria-label="本关提示剩余3次，共3次" disabled>提示 3</button><button id="clear-hint" class="clear-hint" type="button" hidden>收起</button><div class="zoom-pill"><button id="zoom-out" type="button" aria-label="缩小">−</button><span id="zoom-status">100%</span><button id="zoom-in" type="button" aria-label="放大">＋</button><button id="zoom-reset" type="button" aria-label="还原完整图片">↺</button></div></div>
 
     <p class="board-footnote">点画面展开 · 双指放大细节 · 画笔点选或涂色</p>
    </section>
@@ -55,8 +55,8 @@
 <section id="library-view" class="library-view" hidden><div class="library-title"><div><span class="micro-label">我的探险地图 · 新增16幅</span><h1>继续寻找藏起来的小东西</h1><p>每一幅画，都藏着一组只属于你的发现。</p></div><button id="back-to-game" class="primary-button" type="button">继续上次探险 <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="library-stats"><div><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span><b id="completed-count">0</b><em>/ 39</em><small>幅画册已收齐</small></span></div><div><svg class="ui-icon" aria-hidden="true"><use href="#i-star"/></svg><span><b id="total-found-count">0</b><em>/ 809</em><small>个小惊喜已发现</small></span></div><p>不赶时间，<br>从喜欢的那一页开始。</p></div><button id="library-new-only" class="library-new-only" aria-pressed="false" type="button">只看新图册 · 16幅</button><div id="level-grid" class="level-grid"></div><div class="library-more"><span id="library-count">已展示 6 / 39 幅</span><button id="more-levels" class="page-link" type="button">再看 6 幅画</button></div><div class="coming-next"><svg class="ui-icon" aria-hidden="true"><use href="#i-star"/></svg><p>还有 72 个小世界，等你来解锁。</p></div></section>
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
-<div id="target-modal" class="modal" hidden><div class="modal-backdrop" data-close="target-modal"></div><section class="dialog target-dialog" role="dialog" aria-modal="true" aria-labelledby="target-preview-title"><button class="close-button" data-close="target-modal" type="button" aria-label="关闭">×</button><span class="micro-label">再靠近一点，看清它的样子</span><canvas id="target-preview" width="432" height="318"></canvas><h2 id="target-preview-title">目标小图</h2><p id="target-preview-status"></p><button id="target-hint" class="quiet-button target-hint" type="button">找不到？提示大致区域</button><button class="primary-button" data-close="target-modal" type="button">记住了，去找找 <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></section></div>
-<div id="help-modal" class="modal" hidden><div class="modal-backdrop" data-close="help-modal"></div><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="close-button" data-close="help-modal" type="button" aria-label="关闭">×</button><span class="micro-label">欢迎翻开「找找找」</span><h2 id="help-title">用一点好奇心，<br>换一份小惊喜。</h2><ol><li><b>看看本关的小目标。</b>不用按顺序，想先找哪个都可以。点小图可以放大查看形状。</li><li><b>找到后，轻点或涂色。</b>确认正确的物体，画面显出淡彩，清单打勾，进度也会点亮。</li><li><b>放大，再仔细看一看。</b>双指缩放、拖动，也可以点放大按钮。撤销可以退回刚才的发现。</li></ol><p>橡皮只擦去涂色。需要取消一次发现时，请点撤销。卡住时点「提示」，或点开目标小图选择「提示大致区域」，虚线框会圈出附近的一片画面，不会自动替你找到。每幅画找齐全部目标后，就能收获完成印章。</p><p>支持账号存档时，每个账号独立保存，通常每分钟同步一次，也可点「保存」。切换账号前请先保存。多设备同时游玩以最后一次保存为准。网页预览或账号存档不可用时为临时游玩，关闭后不保留。</p><button class="primary-button" data-close="help-modal" type="button">开始今天的小探索</button></section></div>
+<div id="target-modal" class="modal" hidden><div class="modal-backdrop" data-close="target-modal"></div><section class="dialog target-dialog" role="dialog" aria-modal="true" aria-labelledby="target-preview-title"><button class="close-button" data-close="target-modal" type="button" aria-label="关闭">×</button><span class="micro-label">再靠近一点，看清它的样子</span><canvas id="target-preview" width="432" height="318"></canvas><h2 id="target-preview-title">目标小图</h2><p id="target-preview-status"></p><button id="target-hint" class="quiet-button target-hint" type="button">提示此目标（剩3次）</button><button class="primary-button" data-close="target-modal" type="button">记住了，去找找 <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></section></div>
+<div id="help-modal" class="modal" hidden><div class="modal-backdrop" data-close="help-modal"></div><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"><button class="close-button" data-close="help-modal" type="button" aria-label="关闭">×</button><span class="micro-label">欢迎翻开「找找找」</span><h2 id="help-title">用一点好奇心，<br>换一份小惊喜。</h2><ol><li><b>看看本关的小目标。</b>不用按顺序，想先找哪个都可以。点小图可以放大查看形状。</li><li><b>找到后，轻点或涂色。</b>确认正确的物体，画面显出淡彩，清单打勾，进度也会点亮。</li><li><b>放大，再仔细看一看。</b>双指缩放、拖动，也可以点放大按钮。撤销可以退回刚才的发现。</li></ol><p>橡皮只擦去涂色。需要取消一次发现时，请点撤销。卡住时点「提示」，或点开目标小图选择「提示大致区域」，虚线框会圈出附近的一片画面，不会自动替你找到。每关累计最多3次，同一个目标不重复提示；收起、撤销或重新进入都不返还次数。账号存档可用时，次数随当前账号保存。每幅画找齐全部目标后，就能收获完成印章。</p><p>支持账号存档时，每个账号独立保存，通常每分钟同步一次，也可点「保存」。切换账号前请先保存。多设备同时游玩以最后一次保存为准。网页预览或账号存档不可用时为临时游玩，关闭后不保留。</p><button class="primary-button" data-close="help-modal" type="button">开始今天的小探索</button></section></div>
 <div id="success-modal" class="modal" hidden><div class="modal-backdrop" data-close="success-modal"></div><section class="dialog success-dialog" role="dialog" aria-modal="true" aria-labelledby="success-title"><div class="success-seal"><svg class="ui-icon" aria-hidden="true"><use href="#i-star"/></svg></div><span class="micro-label">一页圆满的小小发现</span><h2 id="success-title">这一页，收集完成！</h2><p id="success-detail"></p><button id="success-next" class="primary-button" type="button">去下一幅小世界 <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="quiet-button" data-close="success-modal" type="button">再欣赏一下我的发现</button></section></div>
 </body></html>
 

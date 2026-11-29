@@ -12,12 +12,29 @@ var dirty = false, writing = false, saveRevision = 0, accountEpoch = 0, lastWrit
 var containerTool = null, windowInfoTimer = 0, clientVersion = 0, windowRequest = 0;
 var activeView = 'play', libraryRequested = false, libraryLimit = 6, sceneRequest = 0, targetRequest = 0;
 var hintedId = null, previewIndex = -1, libraryNewOnly = false;
+var HINT_LIMIT = 3, hintHistory = [], hintSavePending = false;
+function updateHintUI() {
+  var remaining = Math.max(0,HINT_LIMIT - hintHistory.length), t = targets[previewIndex];
+  var available = targets.some(function(v) { return !v.found && hintHistory.indexOf(v.id) < 0; });
+  $('hint-button').textContent = '提示 ' + remaining;
+  $('hint-button').setAttribute('aria-label','本关提示剩余' + remaining + '次，共3次');
+  $('hint-button').disabled = !ready || accountPending || !remaining || !available;
+  var repeated = t && hintHistory.indexOf(t.id) >= 0;
+  $('target-hint').hidden = !t || t.found;
+  $('target-hint').disabled = !ready || accountPending || !remaining || !!repeated;
+  $('target-hint').textContent = repeated ? '这个目标已提示过' : !remaining ? '本关3次提示已用完' : '提示此目标（剩' + remaining + '次）';
+}
 function clearHint() { hintedId = null; $('hint-region').hidden = true; $('clear-hint').hidden = true; }
 function showHint(index) {
   if (!ready || accountPending) return;
+  if (hintHistory.length >= HINT_LIMIT) { toast('本关3次提示已用完，重新进入也不会重置'); return; }
   var t = targets[index];
-  if (!t || t.found) t = targets.filter(function(v) { return !v.found; })[0];
-  if (!t) { toast('这一幅已经全部找齐啦'); return; }
+  if (index < 0) t = targets.filter(function(v) { return !v.found && hintHistory.indexOf(v.id) < 0; })[0];
+  if (!t || t.found) { toast('没有可以提示的新目标了'); return; }
+  if (hintHistory.indexOf(t.id) >= 0) { toast('这个目标已经提示过，请选择其他目标'); return; }
+  hintHistory.push(t.id); hintSavePending = true;
+  // Hint history is part of the account's page save; clearing ink or undoing cannot refund it.
+  save(true); updateHintUI();
   $('target-modal').hidden = true; setExploreMode(true); setMode('brush');
   var r = matcher.hintRegion(t,canvas.width,canvas.height), box = $('hint-region'); hintedId = t.id;
   box.style.left = r.x / canvas.width * 100 + '%'; box.style.top = r.y / canvas.height * 100 + '%';
@@ -51,12 +68,13 @@ function cleanProgress(saved) {
   playable.forEach(function(l) {
     var page = saved && saved.pages && saved.pages[l.id]; if (!page || !Array.isArray(page.found)) return;
     var ids = l.items.map(function(t) { return t.id; });
-    result.pages[l.id] = {found:ids.filter(function(id) { return page.found.indexOf(id) >= 0; }),strokes:Array.isArray(page.strokes) ? page.strokes.slice(-100).filter(function(s) {
+    var hints = Array.isArray(page.hints) ? page.hints.filter(function(id,i,list) { return ids.indexOf(id) >= 0 && list.indexOf(id) === i; }).slice(0,HINT_LIMIT) : [];
+    result.pages[l.id] = {found:ids.filter(function(id) { return page.found.indexOf(id) >= 0; }),hints:hints,strokes:Array.isArray(page.strokes) ? page.strokes.slice(-100).filter(function(s) {
       return s && ['brush','eraser'].indexOf(s.mode) >= 0 && typeof s.color === 'string' && /^#[0-9a-f]{6}$/i.test(s.color) && Number(s.width) > 0 && Number(s.width) <= 64 && Array.isArray(s.points) && s.points.length > 0 && s.points.length <= 90 && s.points.every(function(p) { return p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= -64 && p.y >= -64 && p.x <= l.width + 64 && p.y <= l.height + 64; });
     }) : []};
   }); return result;
 }
-function setAccountPending(on) { accountPending = on; document.body.classList.toggle('account-checking',on); }
+function setAccountPending(on) { accountPending = on; document.body.classList.toggle('account-checking',on); updateHintUI(); }
 function sessionOnly(message) {
   setAccountPending(false); $('save-status').textContent = '临时游玩 · 关闭后不保留';
   $('account-notice').textContent = message; $('account-banner').hidden = false; $('sync-save').hidden = true; $('workspace-save').hidden = true;
@@ -66,6 +84,7 @@ function sessionOnly(message) {
 function applyAccount(saved,discardedProgress) {
   libraryRequested = libraryRequested || activeView === 'library';
   accountId = saved.id; progress = cleanProgress(saved.progress); dirty = false; saveRevision++;
+  hintSavePending = false;
   openLevel(progress.current,true);
   if (discardedProgress) toast('已切换账号，原账号未保存的进度不会带入');
 }
@@ -112,6 +131,7 @@ function scheduleSave() {
 }
 function persist() {
   if (!accountId || accountPending || document.hidden || !dirty || writing) return;
+  hintSavePending = false;
   writing = true; lastWrite = Date.now(); var revision = saveRevision, epoch = accountEpoch, failed = false;
   $('save-status').textContent = '正在保存到当前账号…';
   account.write(progress).then(function(result) {
@@ -124,13 +144,13 @@ function persist() {
     if (epoch !== accountEpoch) return;
     failed = true; $('save-status').textContent = error && error.errCode === 'UNKNOWN' ? '存档结果待确认，请稍后重试' : '暂未保存，请点保存重试';
     if (error && (error.errCode === 1006 || error.errCode === 10003)) { accountId = null; sessionOnly('账号存档暂不可用，本次进度只在本次游玩保留。'); }
-  }).then(function() { writing = false; if (!failed && dirty && accountId) scheduleSave(); });
+  }).then(function() { writing = false; if (!failed && dirty && accountId) { if (hintSavePending) persist(); else scheduleSave(); } });
 }
 function save(flush) {
   if (!level || !ready || accountPending) return;
   var before = JSON.stringify(progress);
   progress.current = current;
-  progress.pages[level.id] = {found:targets.filter(function(t) { return t.found; }).map(function(t) { return t.id; }),strokes:strokes.slice(-100).map(function(s) {
+  progress.pages[level.id] = {found:targets.filter(function(t) { return t.found; }).map(function(t) { return t.id; }),hints:hintHistory.slice(),strokes:strokes.slice(-100).map(function(s) {
     var points = s.points;
     if (points.length > 90) { var step = (points.length - 1) / 89; points = Array.from({length:90},function(_,i) { return s.points[Math.round(i * step)]; }); }
     return {mode:s.mode,color:s.color,width:s.width,target:s.target,points:points};
@@ -295,6 +315,7 @@ function renderTargets() {
 }
 function choose(index) {
   previewIndex = index; $('target-hint').hidden = !targets[index] || targets[index].found;
+  updateHintUI();
   var t = targets[index]; if (!t) return; if (!sprite) { toast('目标小图还在加载，请稍候重试'); return; } var c = $('target-preview'), pc = c.getContext('2d'); pc.clearRect(0,0,c.width,c.height); pc.drawImage(sprite,t.x,t.y,t.w,t.h,0,0,c.width,c.height);
   $('target-preview-title').textContent = t.label; $('target-preview-status').textContent = t.found ? '✓ 已经找到，继续寻找其他目标吧' : '记住它的形状，再到画面里找一找'; $('target-modal').hidden = false;
 }
@@ -313,6 +334,7 @@ function paintProgress(n,total) {
   $('progress-meter').setAttribute('aria-valuetext','已找到 ' + n + ' 个，共 ' + total + ' 个，还剩 ' + (total - n) + ' 个');
 }
 function updateProgress() {
+  updateHintUI();
   if (hintedId && targets.some(function(t) { return t.id === hintedId && t.found; })) clearHint();
   var n = count(), all = n === targets.length && n > 0;
   paintProgress(n,targets.length);
@@ -333,9 +355,11 @@ function openLevel(index,restoring) {
   $('scene-status').textContent = '正在准备场景和全部目标…'; $('target-grid').textContent = ''; paintProgress(0,level.items.length); $('empty-targets').hidden = true; $('next-level-button').disabled = true; $('undo-button').disabled = true; setMode('brush');
   canvas.width = level.width; canvas.height = level.height;
   var saved = progress.pages[level.id];
+  hintHistory = saved && Array.isArray(saved.hints) ? saved.hints.slice(0,HINT_LIMIT) : [];
   targets = level.items.map(function(item) { var t = Object.assign({},item); t.found = !!(saved && Array.isArray(saved.found) && saved.found.indexOf(t.id) >= 0); return t; });
   strokes = saved && Array.isArray(saved.strokes) ? saved.strokes.slice(-160).filter(function(s) { return s && Array.isArray(s.points) && s.points.length && s.points.length <= 501; }) : [];
   levelCelebrated = count() === targets.length; paintProgress(count(),targets.length);
+  updateHintUI();
   loadScene(token); loadTargets(token); window.scrollTo(0,0);
 }
 function renderLibrary(preserve) {

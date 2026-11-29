@@ -14,7 +14,7 @@ function server() {
   };
   return {tool,db,writes,get queries(){return queries;},switchTo(v){user=v;},failRead(v){failRead=v;},unknownAdd(){unknownAdd=true;},unknownWrite(){unknownWrite=true;},rejectWrite(v){rejectWrite=v;}};
 }
-const sample={current:4,pages:{'001':{found:['001-01','001-02'],strokes:[]}}};
+const sample={current:4,pages:{'001':{found:['001-01','001-02'],hints:['001-03','001-04','001-05'],strokes:[]}}};
 (async()=>{
   const s=server(),a=create(s.tool,9533);
   assert(a.enabled);let slot=await a.load();assert.equal(Object.keys(slot.progress.pages).length,0,'first account starts fresh');
@@ -25,7 +25,10 @@ const sample={current:4,pages:{'001':{found:['001-01','001-02'],strokes:[]}}};
   s.failRead(true);const count=s.writes.length;await assert.rejects(()=>a.load());await assert.rejects(()=>a.write(sample));assert.equal(s.writes.length,count,'read failure must not trigger add or overwrite');s.failRead(false);
   const u=server();u.unknownAdd();const c=create(u.tool,9533);await c.load();assert.equal(u.writes.length,1,'unknown add reconciles without duplicate create');u.unknownWrite();await c.write(sample);assert.equal(u.db.a.length,1,'unknown write reconciles one record');
   u.rejectWrite(true);await assert.rejects(()=>c.write(sample));u.rejectWrite(false);await c.write(sample);
+  assert.deepEqual(copy((await create(s.tool,9533).load()).progress.pages['001'].hints),sample.pages['001'].hints,'cloud reopening preserves cumulative hint IDs');
+  assert.deepEqual(copy((await create(u.tool,9533).load()).progress.pages['001'].hints),sample.pages['001'].hints,'UNKNOWN reconciliation preserves hint budget');
   const many=copy(sample);many.pages['001'].strokes=Array.from({length:100},()=>({mode:'brush',color:'#ed9271',width:12,points:Array.from({length:90},()=>({x:400,y:800}))}));await a.write(many);assert(Buffer.byteLength(JSON.stringify(s.db.a[0].content),'utf8')<65536);assert.equal(s.db.a[0].content.progress.pages['001'].found.length,2,'ink trimming preserves discoveries');
+  assert.deepEqual(s.db.a[0].content.progress.pages['001'].hints,sample.pages['001'].hints,'ink budget trimming never removes hint records');
   const p=server();p.db.a.push({id:'irrelevant',collection:'picture_hide_seek_v1',content:{schema:0}});p.db.a.push(copy(s.db.a[0]));const paged=await create(p.tool,9533).load();assert.equal(paged.progress.current,4);assert.equal(p.queries,2,'reads every page before selecting the save');
   const race=server(),raceSave=create(race.tool,9550);await raceSave.load();
   const originalQuery=race.tool.queryCloudStorage;let releaseRead;
