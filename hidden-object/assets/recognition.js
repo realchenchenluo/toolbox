@@ -48,7 +48,13 @@ function match(items, points, tolerance) {
   });
   return best;
 }
-var api = {inside:inside,contains:contains,match:match};
+function hintRegion(item,width,height) {
+  var b = item.bounds, a = item.anchor;
+  var w = Math.min(width*.42,Math.max(width*.28,b[2]-b[0]+48));
+  var h = Math.min(height*.34,Math.max(height*.22,b[3]-b[1]+48));
+  return {x:Math.max(0,Math.min(width-w,a[0]-w*.53)),y:Math.max(0,Math.min(height-h,a[1]-h*.47)),width:w,height:h};
+}
+var api = {inside:inside,contains:contains,match:match,hintRegion:hintRegion};
 root.HiddenRecognition = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));
