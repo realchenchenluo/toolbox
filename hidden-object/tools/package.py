@@ -9,7 +9,7 @@ ROOT = BASE/'hidden-object'
 OUT = BASE/'release/hidden-object-minitool.zip'
 book = json.loads((ROOT/'assets/levels.js').read_text(encoding='utf8').split('=',1)[1].strip().rstrip(';'))
 playable = [l for l in book if l.get('calibrated')]
-assert len(playable) == 23
+assert len(playable) == 39
 files = {ROOT/'index.html'}
 class Audit(HTMLParser):
  def handle_starttag(self,tag,attrs):
@@ -69,7 +69,7 @@ report={
  'files':len(files),'zipBytes':OUT.stat().st_size,'zipMiB':round(OUT.stat().st_size/1024/1024,2),
  'sha256':hashlib.sha256(OUT.read_bytes()).hexdigest(),'textBytes':sum(p.stat().st_size for p in files if p.suffix in ['.html','.js','.css','.json']),
  'recognition':'Offline position matching against answer-derived object polygons. Any target order; no target selection required.',
- 'validation':'ui11 Node regression: independent scene/sprite failure recovery, bounded stalled-image retries, thumbnail pagination, navigation during account refresh, 520 target anchors, all 23 chapters and account isolation. Local browser at 390x700: six thumbnails, expand to twelve, scene and forty targets, no console errors. Platform and device acceptance pending.',
+ 'validation':'ui12 Node regression: 809 target anchors and polygon negatives, all 39 chapters completed in reverse target order, bounded hint regions without auto-completion, hint cleared on discovery/switch, original 23 levels unchanged, image retries, new-library pagination and account isolation. Local browser: 390x700 hint size, 320x667 navigation/preview and 844x390 layout, no console errors. Platform and device acceptance pending.',
  'accountSave':'Platform user × mini-tool cloud storage, client 9.51+ and beta entitlement required. No shared-device save migration or persistent fallback.',
  'pending':['Creator platform simulator','Android device','iOS device','Real account switching and cross-device restore','Chrome 61 compatibility and performance on devices'],
  'contentReview':'Supplied answer components reviewed as contact sheets; labels are short visual descriptions. This is not a general-purpose semantic image classifier.'}

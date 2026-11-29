@@ -34,18 +34,19 @@ with zipfile.ZipFile(pkg) as archive:
 info = {
     'appName': '找找找',
     'slogan': '找到细节，收集惊喜',
-    'version': '1.1.4',
+    'version': '1.2.0',
     'description': '自由顺序寻找画里的隐藏物，发现后自动确认并点亮进度。',
     'categorySuggestion': '益智 / 休闲游戏（请在上传页选择当前可用的实际类目）',
     'authorizations': [],
     'package': {'file': pkg.name, **zip_info},
     'icon': {'file': icon.name, **icon_info, 'limit': 'PNG/JPG/JPEG，≤5 MiB，1:1'},
     'cover': {'file': cover.name, **cover_info, 'limit': 'PNG/JPG/JPEG，≤10 MiB，3:4'},
-    'content': '23幅可玩画面，520个隐藏目标；后续88幅素材暂未开放。',
+    'content': '39幅可玩画面，809个隐藏目标；新增16幅，剩余72幅素材暂未开放。',
     'localValidation': [
         'ZIP根目录含index.html', '离线包完整性通过', '图标与封面尺寸通过',
         'ui11关卡独立加载及重试、画册分页与同步导航回归测试通过',
-        '520个目标识别与23关回归测试通过', '模拟账号A/B隔离、恢复与异常存档测试通过'
+        'ui12新增16关和目标区域提示，原23关ID与发现记录保持兼容',
+        '809个目标识别与39关回归测试通过，区域提示不自动完成目标', '模拟账号A/B隔离、恢复与异常存档测试通过'
     ],
     'accountSave': '使用平台用户×小工具云存储隔离，需9.51+及云存储内测授权；未开放时仅临时游玩。旧共用设备存档不迁移。',
     'pendingValidation': ['创服平台模拟器', 'Android真机扫码', 'iOS真机扫码', '真实账号A/B及跨设备恢复', 'Chrome 61兼容性及真机性能'],
@@ -65,7 +66,7 @@ check = f'''# 找找找 · 小红书上传清单
 
 - 名称：找找找（3/14）
 - 简介：找到细节，收集惊喜（9/14）
-- 版本：1.1.4
+- 版本：1.2.0
 - 类目建议：益智 / 休闲游戏；请以上传页当前实际类目为准
 - 权限：不需要设备权限
 - 代码包：ZIP 根目录直接包含 index.html
@@ -75,6 +76,7 @@ check = f'''# 找找找 · 小红书上传清单
 - ZIP：{zip_info['bytes']} bytes，{zip_info['entries']} 个文件，完整性通过，入口为 {zip_info['rootEntry']}
 - 图标：{icon_info['format']} {icon_info['width']}×{icon_info['height']}，{icon_info['bytes']} bytes
 - 封面：{cover_info['format']} {cover_info['width']}×{cover_info['height']}，{cover_info['bytes']} bytes
+- ui12：新增16幅干净线稿与289个答案区域；提示按钮圈定附近一片区域并自动居中放大，可从目标小图选择特定目标，找到后提示框消失。提示不会计入进度或存档。
 - 本次UI：暖色配色、单排工具筛选、深色高亮；本地浏览器390×700、320×667、844×390、1280×900检查通过，实际找物、撤销、预览和缩放通过；不代表小红书容器或真机验收
 - ui11加载修复：场景与目标图独立加载、各自重试；超时自动重试一次，仍失败显示手动重试。画册每次展示6幅缩略图，首次图片约114KiB，旧版全部大图约2MiB；账号读取完成保留画册导航。新增故障、超时、分页与同步导航回归通过；本地390×700确认关卡与40个目标正常显示，无控制台错误。
 - 英文短文件名：release/hidden-object-upload内提供icon.png、cover.jpg和game.zip，内容与命名版相同

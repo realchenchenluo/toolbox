@@ -13,6 +13,10 @@ for (const l of book) {
     for (const p of [{x:left,y:top},{x:right,y:top},{x:left,y:bottom},{x:right,y:bottom}]) {
       if (!R.contains(item,p,0)) { assert.equal(R.match([item],[p],0),-1); outside++; break; }
     }
+    const hint=R.hintRegion(item,l.width,l.height);
+    assert(hint.x>=0&&hint.y>=0&&hint.x+hint.width<=l.width+.001&&hint.y+hint.height<=l.height+.001);
+    assert(item.anchor[0]>=hint.x&&item.anchor[0]<=hint.x+hint.width&&item.anchor[1]>=hint.y&&item.anchor[1]<=hint.y+hint.height);
+    assert(hint.width*hint.height<=l.width*l.height*.15,'hint covers a moderate part of the scene');
     hits++;
   }
   assert.equal(R.match(l.items,[{x:-20,y:-20}],8),-1,'outside scene must never count');
@@ -39,7 +43,7 @@ function harness(saved,storagePending) {
   if (saved) sandbox.window.xhs={launchOptions:{miniToolEnv:{buildVersion:9533000}},miniTool:{queryCloudStorage(){return storagePending ? new Promise(r => resolver=r) : Promise.resolve({items:[{id:cloudId,content:{schema:1,slot:'primary',progress:cloudSaved}}]});},addCloudStorage(){throw new Error('existing account must not add');},updateCloudStorage(v){writes.push(v);cloudSaved=v.items[0].content.progress;return Promise.resolve({data:[{id:cloudId,status:'SUCCESS'}]});}}};
   vm.runInNewContext(fs.readFileSync('hidden-object/assets/account-save.js','utf8'),sandbox);
   let source=fs.readFileSync('hidden-object/assets/game.js','utf8');
-  source=source.replace('openLevel(0); initStorage();','window.test={pointerDown,pointerMove,finishPointer,openLevel,choose,save,setMode,setExploreMode,renderLibrary,readWindow,applyWindowInfo,get state(){return {targets,strokes,draft,zoom,progress,current,ready}}}; openLevel(0); initStorage();');
+  source=source.replace('openLevel(0); initStorage();','window.test={pointerDown,pointerMove,finishPointer,openLevel,choose,save,setMode,setExploreMode,renderLibrary,readWindow,applyWindowInfo,showHint,clearHint,get state(){return {targets,strokes,draft,zoom,progress,current,ready,hintedId}}}; openLevel(0); initStorage();');
   vm.runInNewContext(source,sandbox);
   const event=(p,id=1)=>({pointerId:id,button:0,clientX:p.x,clientY:p.y,preventDefault(){}});
   const game=sandbox.window.test;
@@ -50,7 +54,9 @@ function harness(saved,storagePending) {
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
   let h=harness(),g=h.game; await tick();
-  assert(g.state.ready); g.choose(15); assert.equal(g.state.targets.filter(t=>t.found).length,0,'preview cannot complete a target'); g.setExploreMode(true);
+  assert(g.state.ready); g.showHint(15);assert.equal(g.state.hintedId,g.state.targets[15].id);assert.equal(h.get('hint-region').hidden,false);assert(!g.state.targets[15].found,'hint does not complete target');
+  h.tap(g.state.targets[15].anchor);assert.equal(h.get('hint-region').hidden,true,'discovering the hinted object clears its frame');h.get('undo-button').listeners.click();assert(!g.state.targets[15].found);g.showHint(3);g.openLevel(0);await tick();assert.equal(g.state.hintedId,null,'switching scene clears hint');
+  g.choose(15); assert.equal(g.state.targets.filter(t=>t.found).length,0,'preview cannot complete a target'); g.setExploreMode(true);
   h.tap([-20,-20]); assert.equal(g.state.targets.filter(t=>t.found).length,0,'empty tap');
   h.tap(g.state.targets[37].anchor); assert(g.state.targets[37].found,'find target out of order');
   h.tap(g.state.targets[37].anchor); assert.equal(g.state.targets.filter(t=>t.found).length,1,'repeat tap is idempotent');
@@ -88,7 +94,8 @@ const tick=()=>new Promise(r=>setImmediate(r));
   g.openLevel(4);g.renderLibrary();await tick();assert.equal(g.state.ready,false,'late load cannot reopen game over library');
   let cards=h.get('level-grid').children.at(-1).children;assert.equal(cards.length,6);assert(cards.every((c,i)=>c.children[0].src==='./'+book[i].thumb),'album uses thumbnails');
   h.get('more-levels').listeners.click();cards=h.get('level-grid').children.at(-1).children;assert.equal(cards.length,12);
-  h.get('more-levels').listeners.click();h.get('more-levels').listeners.click();assert.equal(h.get('level-grid').children.at(-1).children.length,23);assert.equal(h.get('more-levels').hidden,true);
+  while(!h.get('more-levels').hidden)h.get('more-levels').listeners.click();assert.equal(h.get('level-grid').children.at(-1).children.length,book.length);assert.equal(h.get('more-levels').hidden,true);
+  h.get('library-new-only').listeners.click();cards=h.get('level-grid').children.at(-1).children;assert.equal(cards.length,6);assert.equal(Number(cards[0].attrs['data-level']),23,'new library opens the new chapter, preserving original indices');h.get('library-new-only').listeners.click();
   g.applyWindowInfo({windowWidth:390,windowHeight:844,statusBarHeight:47,safeArea:{top:47,bottom:810,left:0,right:390},menuButtons:{capsule:{width:90,height:32,bottom:87}}});
   assert.equal(h.doc.documentElement.style.values['--container-top'],'95px','capsule uses container coordinates, no duplicate status bar');assert.equal(h.doc.documentElement.style.values['--container-bottom'],'34px');
   g.applyWindowInfo({windowWidth:844,windowHeight:390,safeArea:{top:0,bottom:369,left:47,right:797},menuButtons:{back:{width:32,height:32,bottom:38}}});
@@ -105,5 +112,5 @@ const tick=()=>new Promise(r=>setImmediate(r));
   h.resume();await tick();assert.equal(h.get('library-view').hidden,false,'account refresh preserves album navigation');
   h=harness(saved);await tick();h.switchAccount({current:1,pages:{}},'account-b');h.resume();await tick();assert.equal(h.game.state.current,1);assert(h.game.state.targets.every(t=>!t.found),'resume replaces A with B rather than merging');assert(!h.game.state.progress.pages['001']);h.switchAccount(saved,'account-a');h.resume();await tick();assert(h.game.state.targets[12].found,'returning to A restores only A');
   h.game.setExploreMode(true);h.tap(h.game.state.targets[9].anchor);h.hide();assert.equal(h.writes.length,0,'background entry must not launch an account preflight');h.switchAccount({current:0,pages:{}},'account-c');h.resume();await tick();assert(h.game.state.targets.every(t=>!t.found),'background account change discards old discoveries');assert(h.get('toast').textContent.includes('未保存'),'unsaved account switch is explicit');
-  console.log(`PASS: ${hits} target anchors, ${outside} polygon-vs-box negatives; all 23 chapters reverse-order completion; independent scene/sprite failures, bounded stalled-image retries, album thumbnails/pagination/navigation, account restore and gated delayed storage.`);
+  console.log(`PASS: ${hits} target anchors, ${outside} polygon-vs-box negatives; all ${book.length} chapters reverse-order completion and bounded hint regions; independent scene/sprite failures, bounded stalled-image retries, album thumbnails/pagination/navigation, account restore and gated delayed storage.`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

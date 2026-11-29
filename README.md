@@ -41,7 +41,7 @@ GitHub 方案调研参考了 MIT 许可的 [pocketjoso/sudokuJS](https://github.
 
 ## 找找找
 
-隐藏物寻找小游戏位于 [`hidden-object/`](./hidden-object/)，使用离线资源运行，当前包含 23 个可玩画面和 520 个隐藏目标。小红书上传包、图标、封面和填写资料位于 [`release/`](./release/)。
+隐藏物寻找小游戏位于 [`hidden-object/`](./hidden-object/)，使用离线资源运行，当前包含 39 个可玩画面和 809 个隐藏目标，支持区域提示与新图册筛选。小红书上传包、图标、封面和填写资料位于 [`release/`](./release/)。
 
 在线试玩：<https://realchenchenluo.github.io/toolbox/hidden-object/>
 

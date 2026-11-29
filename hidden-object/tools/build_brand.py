@@ -1,12 +1,16 @@
 """Create the level-art-derived app icon and upload cover."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
-import shutil
+import shutil, json
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT.parent / "release"
 SCENE = ROOT / "assets/calibrated/001-scene.webp"
 APP_NAME = "找找找"
+BOOK = json.loads((ROOT/"assets/levels.js").read_text(encoding="utf8").split("=",1)[1].strip().rstrip(";"))
+PLAYABLE = [l for l in BOOK if l.get("calibrated")]
+LEVEL_COUNT = len(PLAYABLE)
+TARGET_COUNT = sum(len(l["items"]) for l in PLAYABLE)
 
 
 def font(size: int, bold: bool = False):
@@ -35,7 +39,7 @@ def make_icon():
     od.rounded_rectangle((41, 41, 471, 471), radius=35, outline=(255, 253, 248, 210), width=3)
     od.rectangle((41, 41, 471, 95), fill=(30, 41, 56, 190))
     od.rounded_rectangle((54, 54, 155, 84), radius=12, fill=(30, 41, 56, 218))
-    od.text((73, 58), "01 / 23", font=font(16, True), fill="#f3e3b7")
+    od.text((73, 58), f"01 / {LEVEL_COUNT}", font=font(16, True), fill="#f3e3b7")
     # Highlight an actual area of the first level with the same vermilion used
     # for the game's discovery state.
     cx, cy, radius = 287, 308, 48
@@ -85,7 +89,7 @@ def make_cover():
         rotated = card.rotate(angle, Image.Resampling.BICUBIC, expand=True)
         cover.paste(rotated, (x, y), rotated)
     draw.rounded_rectangle((125, 1032, 775, 1104), radius=32, fill="#273448")
-    center("23 个小世界 · 520 个隐藏目标", 1051, font(25), "#f7f0df")
+    center(f"{LEVEL_COUNT} 个小世界 · {TARGET_COUNT} 个隐藏目标", 1051, font(25), "#f7f0df")
     center("轻点发现  /  自由顺序  /  慢慢收集", 1137, font(20), "#937d6e")
     cover.save(out / "cover.jpg", quality=94, optimize=True)
 

@@ -11,6 +11,22 @@ var progress = {pages:{},current:0}, account, accountId = null, accountPending =
 var dirty = false, writing = false, saveRevision = 0, accountEpoch = 0, lastWrite = 0;
 var containerTool = null, windowInfoTimer = 0, clientVersion = 0, windowRequest = 0;
 var activeView = 'play', libraryRequested = false, libraryLimit = 6, sceneRequest = 0, targetRequest = 0;
+var hintedId = null, previewIndex = -1, libraryNewOnly = false;
+function clearHint() { hintedId = null; $('hint-region').hidden = true; $('clear-hint').hidden = true; }
+function showHint(index) {
+  if (!ready || accountPending) return;
+  var t = targets[index];
+  if (!t || t.found) t = targets.filter(function(v) { return !v.found; })[0];
+  if (!t) { toast('这一幅已经全部找齐啦'); return; }
+  $('target-modal').hidden = true; setExploreMode(true); setMode('brush');
+  var r = matcher.hintRegion(t,canvas.width,canvas.height), box = $('hint-region'); hintedId = t.id;
+  box.style.left = r.x / canvas.width * 100 + '%'; box.style.top = r.y / canvas.height * 100 + '%';
+  box.style.width = r.width / canvas.width * 100 + '%'; box.style.height = r.height / canvas.height * 100 + '%';
+  box.hidden = false; $('clear-hint').hidden = false;
+  zoom = Math.max(1,Math.min(2.4,Math.min(stage.clientWidth*.56/(r.width*fit),stage.clientHeight*.48/(r.height*fit))));
+  pan.x = (canvas.width/2-r.x-r.width/2)*fit*zoom; pan.y = (canvas.height/2-r.y-r.height/2)*fit*zoom; applyTransform();
+  $('scene-status').textContent = '「' + t.label + '」藏在虚线框附近'; toast('找找虚线框里的「' + t.label + '」');
+}
 function count() { return targets.filter(function(t) { return t.found; }).length; }
 function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function() { $('toast').hidden = true; },2200); }
 function applyWindowInfo(info) {
@@ -278,6 +294,7 @@ function renderTargets() {
   $('empty-targets').hidden = !(filter === 'left' && count() === targets.length);
 }
 function choose(index) {
+  previewIndex = index; $('target-hint').hidden = !targets[index] || targets[index].found;
   var t = targets[index]; if (!t) return; if (!sprite) { toast('目标小图还在加载，请稍候重试'); return; } var c = $('target-preview'), pc = c.getContext('2d'); pc.clearRect(0,0,c.width,c.height); pc.drawImage(sprite,t.x,t.y,t.w,t.h,0,0,c.width,c.height);
   $('target-preview-title').textContent = t.label; $('target-preview-status').textContent = t.found ? '✓ 已经找到，继续寻找其他目标吧' : '记住它的形状，再到画面里找一找'; $('target-modal').hidden = false;
 }
@@ -296,6 +313,7 @@ function paintProgress(n,total) {
   $('progress-meter').setAttribute('aria-valuetext','已找到 ' + n + ' 个，共 ' + total + ' 个，还剩 ' + (total - n) + ' 个');
 }
 function updateProgress() {
+  if (hintedId && targets.some(function(t) { return t.id === hintedId && t.found; })) clearHint();
   var n = count(), all = n === targets.length && n > 0;
   paintProgress(n,targets.length);
   $('next-level-button').disabled = !all; $('undo-button').disabled = !strokes.length; $('collection-status').textContent = all ? '这一幅的所有小东西，都被你发现了' : '自由顺序 · 找到一个，就自动打勾';
@@ -306,6 +324,7 @@ function openLevel(index,restoring) {
   if (accountPending && !restoring) return;
   if (!playable.length || !matcher) { $('scene-status').textContent = '关卡资料未加载，请退出后重新打开'; return; }
   activeView = 'play';
+  clearHint(); previewIndex = -1;
   if (!restoring) save(true); current = Math.max(0,Math.min(playable.length - 1,index)); level = playable[current]; ready = false;
   var token = ++generation; sprite = null; targets = []; strokes = []; draft = null; paintingId = null; pointers = {}; gesture = null; zoom = 1; pan = {x:0,y:0}; filter = 'all'; levelCelebrated = false;
   $('filter-all').classList.add('active'); $('filter-left').classList.remove('active'); $('play-view').hidden = false; $('play-view').classList.remove('explore-mode'); exploreMode = false; document.body.classList.remove('exploring'); $('enter-explore').hidden = false; $('exit-explore').hidden = true; $('library-view').hidden = true; $('success-modal').hidden = true; $('target-modal').hidden = true;
@@ -326,7 +345,10 @@ function renderLibrary(preserve) {
   setExploreMode(false); interacted = true; save(true); generation++; ready = false; draft = null; pointers = {}; $('play-view').hidden = true; $('library-view').hidden = false; $('completed-count').textContent = completedTotal();
   $('total-found-count').textContent = playable.reduce(function(sum,l) { return sum + (progress.pages[l.id] && progress.pages[l.id].found.length || 0); },0);
   var grid = $('level-grid'), frag = document.createDocumentFragment(); grid.textContent = '';
-  playable.slice(0,libraryLimit).forEach(function(l,i) {
+  var libraryPages = libraryNewOnly ? playable.slice(23) : playable;
+  $('library-new-only').setAttribute('aria-pressed',String(libraryNewOnly));
+  libraryPages.slice(0,libraryLimit).forEach(function(l) {
+    var i = playable.indexOf(l);
     var found = progress.pages[l.id] && progress.pages[l.id].found.length || 0; var b = document.createElement('button'); b.type = 'button'; b.className = 'level-card' + (found === l.items.length ? ' completed' : found ? ' started' : ''); b.setAttribute('data-level',i);
     var img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.width = 320; img.height = 240;
     img.addEventListener('error',function() { if (!img.getAttribute('data-retried')) { img.setAttribute('data-retried','true'); img.src = './' + l.thumb; } else { img.hidden = true; b.classList.add('preview-unavailable'); } });
@@ -338,10 +360,14 @@ function renderLibrary(preserve) {
     label.textContent = '已发现'; var amount = document.createElement('b'); amount.textContent = found; numbers.appendChild(amount);
     var total = document.createElement('i'); total.textContent = '/ ' + l.items.length; numbers.appendChild(total); sub.appendChild(label); sub.appendChild(numbers); b.appendChild(sub);
     var bar = document.createElement('div'); bar.className = 'level-progress'; var ink = document.createElement('i'); ink.style.width = found / l.items.length * 100 + '%'; bar.appendChild(ink); b.appendChild(bar); frag.appendChild(b);
-  }); grid.appendChild(frag); $('more-levels').hidden = libraryLimit >= playable.length; $('library-count').textContent = '已展示 ' + Math.min(libraryLimit,playable.length) + ' / ' + playable.length + ' 幅';
+  }); grid.appendChild(frag); $('more-levels').hidden = libraryLimit >= libraryPages.length; $('library-count').textContent = '已展示 ' + Math.min(libraryLimit,libraryPages.length) + ' / ' + libraryPages.length + ' 幅';
   if (preserve !== true) window.scrollTo(0,0);
 }
 function nextLevel() { openLevel((current + 1) % playable.length); }
+$('hint-button').addEventListener('click',function() { showHint(-1); });
+$('target-hint').addEventListener('click',function() { showHint(previewIndex); });
+$('clear-hint').addEventListener('click',function() { clearHint(); });
+$('library-new-only').addEventListener('click',function() { libraryNewOnly = !libraryNewOnly; libraryLimit = 6; renderLibrary(true); window.scrollTo(0,0); });
 canvas.addEventListener('pointerdown',pointerDown); canvas.addEventListener('pointermove',pointerMove); canvas.addEventListener('pointerup',function(e) { finishPointer(e,false); }); canvas.addEventListener('pointercancel',function(e) { finishPointer(e,true); });
 stage.addEventListener('click',function(e) { if (!exploreMode && ready && !e.target.closest('button')) setExploreMode(true); });
 canvas.addEventListener('lostpointercapture',function(e) { if (draft && paintingId === e.pointerId) finishPointer(e,true); });
