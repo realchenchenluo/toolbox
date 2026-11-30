@@ -26,16 +26,16 @@
    assert(s().workshopUnlocked&&s().contracts.specialUnlocked,'绒糖/星愿入口生效');action('close-modal');
    for(var group of ['pasture','flock','staff','trade']){click('[data-upgrade-group="'+group+'"]');var keys=Array.from(document.querySelectorAll('[data-upgrade]')).map(function(b){return b.getAttribute('data-upgrade');});for(var key of keys){var button=document.querySelector('[data-upgrade="'+key+'"]');if(button.disabled)continue;var before=s().upgrades[key];button.click();assert(s().upgrades[key]===before+1,'设施 '+key);}}
    click('[data-feed-kind="wool"]');assert(s().feeds.wool>0,'长毛精料');click('[data-feed-kind="growth"]');assert(s().feeds.growth>0,'成长精料');
-   click('[data-recipe="wool"]');action('start-workshop');for(var i=0;i<4;i++)q.tick();assert(s().boxes.wool>0,'羊毛礼盒加工');action('sell-boxes');assert(s().boxes.wool===0,'礼盒出售');
+   click('.control-tab[data-panel-tab="workshop"]');click('[data-recipe="wool"]');action('start-workshop');for(var i=0;i<4;i++)q.tick();assert(s().boxes.wool>0,'羊毛礼盒加工');action('sell-boxes');assert(s().boxes.wool===0,'礼盒出售');
    click('[data-recipe="meat"]');action('start-workshop');for(var i=0;i<4;i++)q.tick();assert(s().boxes.meat>0,'羊肉礼盒加工');
    s().boxes[s().order.type]=s().order.qty;q.render();var completed=s().contracts.completed;action('deliver-order');assert(s().contracts.completed===completed+1,'礼盒订单交付');
-   var order=document.querySelector('[data-contract-id]'),completed=s().contracts.completed;order.click();assert(s().contracts.completed===completed+1,'原料订单交付');
+   click('.control-tab[data-panel-tab="order"]');var order=document.querySelector('[data-contract-id]'),completed=s().contracts.completed;order.click();assert(s().contracts.completed===completed+1,'原料订单交付');
    s().contracts.pendingRainbow=1;q.render();action('claim-rainbow');assert(s().contracts.pendingRainbow===0,'彩虹奖励领取');
    action('butcher');var checkbox=document.querySelector('[data-sale-id]');checkbox.click();assert(!document.querySelector('[data-action="sale-live-selected"]').disabled,'出栏勾选');
    var count=s().sheep.length;action('sale-live-selected');assert(s().sheep.length===count-1&&!document.querySelector('#modal').hidden,'单只出栏窗口保持');await pause();
    action('sale-select-all');action('sale-meat-selected');assert(document.querySelector('#modal').hidden,'全出栏自动关闭');
    q.reset(8);document.querySelector('#deposit-amount').value='123';cash=s().gold;action('deposit');assert(s().savings===123&&s().gold===cash-123,'输入金额存退休金');
-   action('deposit-all');assert(s().gold===0&&s().savings===cash,'全部存入守恒');s().savings=10000000;q.render();action('retire');assert(s().retirementClaimed,'1000万退休');action('close-modal');
+   action('deposit-all');assert(s().gold===0&&s().savings===cash,'全部存入守恒');s().savings=50000000;q.render();action('retire');assert(s().retirementClaimed,'5000万退休');action('close-modal');
    action('save');await pause();assert(document.querySelector('#save-status').textContent.includes('保存'),'手动存档反馈');
    for(var tab of ['quick','route','breeds','rules']){action('rules');click('[data-help-tab="'+tab+'"]');assert(document.querySelector('#modal-body').textContent.length>100,'帮助 '+tab);action('close-modal');}
    action('rules');action('replay-tutorial');assert(!s().tutorial.done,'重新体验引导');action('tutorial-go');action('skip-tutorial');assert(s().tutorial.done,'跳过引导');
@@ -59,6 +59,18 @@
    action('claim-bred');assert(s().sheep.length===3&&s().sheep[2].star===2,'后代领回普通羊群');
    click('[data-flock-tab="atlas"]');assert(document.querySelectorAll('.atlas-species').length===24,'24种育种图鉴');assert(document.querySelector('.atlas-species.is-discovered').textContent.includes('青叶羊'),'图鉴区分已发现品种');
    action('buy');assert(document.querySelector('[data-buy-breed="sage"]'),'培育成功后商店开放购买');count=s().sheep.length;click('[data-buy-breed="sage"]');assert(s().sheep.length===count+1&&s().sheep.at(-1).star===2,'可购买当前星级育种羊');action('close-modal');
+   await pause();q.reset(8);action('buy');click('[data-buy-count="5"]');await pause();count=s().sheep.length;cash=s().gold;click('[data-buy-breed="normal"]');await pause();
+   assert(s().sheep.length===count+5&&s().gold===cash-800,'批量购买5只准确扣费');
+   var qty=document.querySelector('#nursery-quantity');qty.value='99';qty.dispatchEvent(new Event('change',{bubbles:true}));await pause();assert(document.querySelector('[data-buy-breed="normal"]').disabled,'批量空位不足不可购买');
+   click('[data-buy-count="1"]');action('close-modal');q.reset(8);s().upgrades.breederPen=1;q.render();click('.control-tab[data-panel-tab="breeding"]');action('breeder-transfer');
+   click('[data-breeder-add="s1"]');await pause();click('[data-breeder-add="s2"]');await pause();assert(s().sheep.filter(function(x){return x.area==='breeding';}).length===2,'育种页快捷选两只入棚');action('close-modal');
+   assert(document.querySelector('#breeder-parent-a').value==='s1'&&document.querySelector('#breeder-parent-b').value==='s2','入棚自动选为亲羊');
+   q.reset(8);click('.control-tab[data-panel-tab="upgrade"]');click('[data-upgrade-group="staff"]');
+   for(var hire=0;hire<3;hire++){click('[data-upgrade="worker"]');await pause();}assert(document.querySelectorAll('.farm-worker').length===3&&s().upgrades.worker===3,'逐次雇佣3名独立工人');
+   q.reset(8);action('butcher');var allButton=document.querySelector('[data-action="sale-select-all"]');allButton.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));allButton.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));allButton.click();await pause();await new Promise(function(resolve){setTimeout(resolve,180);});
+   assert(document.querySelector('#sale-selection-quote').textContent.includes('已选 3 只')&&document.querySelector('#sale-selection-quote').textContent.includes('kg'),'全选后延迟刷新仍显示总售价肉量');
+   assert(document.querySelector('[data-action="sale-live-selected"]').textContent.includes('¥')&&document.querySelector('[data-action="sale-meat-selected"]').textContent.includes('kg'),'出栏按钮同步显示金额与肉量');action('close-modal');
+   q.reset(8);for(var pair of [[0,'spring'],[30,'summer'],[60,'autumn'],[90,'winter']]){s().day=pair[0];q.render();assert(document.querySelector('#pasture-scene').getAttribute('data-season')===pair[1],'四季场景 '+pair[1]);}
    assert(Array.from(document.images).every(function(im){return !im.complete||im.naturalWidth>0;}),'页面可见羊素材无缺失');
    out.textContent=JSON.stringify({ok:true,count:reports.length,checks:reports});run.textContent='PASS · '+reports.length+' 项';
   }catch(error){out.textContent=JSON.stringify({ok:false,error:error.message,checks:reports});run.textContent='FAIL · '+error.message;}

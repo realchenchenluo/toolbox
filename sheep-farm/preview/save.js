@@ -9,7 +9,7 @@
   function createSave(mode){
     var collection=mode==='collection',basics=['normal','gift','mint','peach','wish','rainbow'];
     var state={calendarVersion:1,progressionVersion:1,level:8,day:0,dayPhase:0,cycle:0,gold:100000000,earned:100000000,savings:0,happiness:100,hay:8880,water:8880,wool:50000,meat:30000,savedAt:Date.now(),careDone:true,retired:false,retirementClaimed:false,
-      upgrades:{capacity:7,feeder:3,wool:4,growth:4,meat:3,worker:1,workshop:1,boots:3,basket:3,hayBarn:3,cistern:3,clover:3,shade:3,shears:3,merchant:3,breederPen:3},
+      upgrades:{capacity:7,feeder:3,wool:4,growth:4,meat:3,worker:3,workshop:1,boots:3,basket:3,hayBarn:3,cistern:3,clover:3,shade:3,shears:3,merchant:3,breederPen:3},
       worker:{x:50,y:88,mode:'idle',targetId:'',carry:0,count:0,direction:1,until:0},contracts:root.FarmOrders.normalize(null,8),
       breeds:{},breedStars:{},breeding:{active:null,pending:null},feeds:{wool:0,growth:0},tutorial:{seen:true,done:true,steps:[true,true,true,true],supplies:{hay:true,water:true}},
       woolDrops:[],boxes:{wool:30,meat:30},workshopUnlocked:true,workshop:{recipe:'wool',progress:0,running:false},conveyor:{wool:{progress:0,running:false},meat:{progress:0,running:false}},order:{type:'wool',qty:2,reward:420},sheep:[],previewMode:collection?'collection':'breeding'};
@@ -43,7 +43,7 @@
   root.FarmPreview={createSave:createSave,saveKey:SAVE_KEY,actionKey:ACTION_KEY};
   document.addEventListener('DOMContentLoaded',function(){
     var panel=document.createElement('details');panel.className='preview-tools';panel.setAttribute('aria-label','独立测试存档工具');
-    panel.innerHTML='<summary>测试档 · 1 亿金币 <span>▴</span></summary><div class="preview-tools-body"><strong>独立测试存档</strong><p>LV8 · 满级设施 · 充足物资。正式入口的进度单独保留。</p><div class="preview-tool-grid"><button type="button" data-preview-action="breeding">重置为育种体验档</button><button type="button" data-preview-action="collection">切换全图鉴五星档</button><button type="button" data-preview-action="finish">完成当前培育</button><button type="button" data-preview-action="restock">补满金币和物资</button></div><small>点主面板「育种」，选择两只成年种羊。全图鉴档可以体验24种成年羊能力。完成按钮会重进页面，将当前培育缩短至 4 秒；切换测试档只重置本测试进度。</small><a href="./?v=20261130-talents-14">返回正式入口 ↗</a></div>';
+    panel.innerHTML='<summary>测试档 · 1 亿金币 <span>▴</span></summary><div class="preview-tools-body"><strong>独立测试存档</strong><p>LV8 · 满级设施 · 充足物资。正式入口的进度单独保留。</p><div class="preview-tool-grid"><button type="button" data-preview-action="breeding">重置为育种体验档</button><button type="button" data-preview-action="collection">切换全图鉴五星档</button><button type="button" data-preview-action="finish">完成当前培育</button><button type="button" data-preview-action="restock">补满金币和物资</button></div><small>点主面板「育种」，选择两只成年种羊。全图鉴档可以体验24种成年羊能力。完成按钮会重进页面，将当前培育缩短至 4 秒；切换测试档只重置本测试进度。</small><a href="./?v=20261130-seasons-15">返回正式入口 ↗</a></div>';
     document.body.appendChild(panel);
     panel.addEventListener('click',function(event){var button=event.target.closest('[data-preview-action]');if(!button)return;var action=button.getAttribute('data-preview-action');if(!write(ACTION_KEY,action)){panel.querySelector('p').textContent='浏览器禁止保存测试档，请允许本站存储后再试。';return;}root.location.reload();});
   });

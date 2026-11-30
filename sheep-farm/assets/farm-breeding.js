@@ -53,10 +53,18 @@
     ['season',.03,'四季祝福','当前春夏秋季节加成由 6% 提高至 9%']
   ];
   var byId=Object.create(null);species.forEach(function(item,index){item.tier=Math.floor(index/6)+1;item.ability={key:talents[index][0],value:talents[index][1],name:talents[index][2],text:talents[index][3]};byId[item.id]=item;});
+  function abilityScale(star){return 1+(Math.max(1,Math.min(5,Math.floor(Number(star)||1)))-1)*.15;}
+  function abilityValue(item,star){return item.ability.key==='workerCarry'?Math.max(1,Math.min(5,Math.floor(Number(star)||1))):Number((item.ability.value*abilityScale(star)).toFixed(4));}
+  function abilityText(item,star){
+    var value=abilityValue(item,star),format=function(n){return String(Number(n.toFixed(2)));};
+    if(item.ability.key==='season')return '春夏秋对应季节加成由 6% 提高至 '+format((.06+value)*100)+'%';
+    if(item.ability.text.indexOf('%')>=0)return item.ability.text.replace(/[\d.]+%/,format(value*100)+'%');
+    return item.ability.text.replace(/[\d.]+(?= (?:点|幸福|像素|堆))/,format(value));
+  }
   function effects(flock){
-    var result={active:[]};talents.forEach(function(t){result[t[0]]=0;});
-    var present=Object.create(null);(flock||[]).forEach(function(s){if(s.age>=60&&byId[s.breed])present[s.breed]=true;});
-    species.forEach(function(s){if(present[s.id]){result[s.ability.key]=s.ability.value;result.active.push(s.id);}});
+    var result={active:[],stars:{}};talents.forEach(function(t){result[t[0]]=0;});
+    var present=Object.create(null);(flock||[]).forEach(function(s){if(s.age>=60&&byId[s.breed])present[s.breed]=Math.max(present[s.breed]||0,Math.max(1,Math.min(5,Math.floor(Number(s.star)||1))));});
+    species.forEach(function(s){if(present[s.id]){result[s.ability.key]=abilityValue(s,present[s.id]);result.active.push(s.id);result.stars[s.id]=present[s.id];}});
     return result;
   }
   function isSpecial(id){return !!byId[id];}
@@ -66,5 +74,5 @@
   function incubationTicks(item){return 10+item.tier*5;}
   function breederCapacity(upgrade){return Math.max(0,Math.min(3,Math.floor(Number(upgrade)||0)))*2;}
   function byOrder(){return species.slice();}
-  root.FarmBreeding={species:species,byId:byId,isSpecial:isSpecial,starYield:starYield,offspringStar:offspringStar,breedCost:breedCost,incubationTicks:incubationTicks,breederCapacity:breederCapacity,byOrder:byOrder,effects:effects};
+  root.FarmBreeding={species:species,byId:byId,isSpecial:isSpecial,starYield:starYield,offspringStar:offspringStar,breedCost:breedCost,incubationTicks:incubationTicks,breederCapacity:breederCapacity,byOrder:byOrder,effects:effects,abilityScale:abilityScale,abilityValue:abilityValue,abilityText:abilityText};
 }(window));

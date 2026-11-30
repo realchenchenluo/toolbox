@@ -43,11 +43,11 @@ async function run(){
   const legacy=boot({calendarVersion:1,day:3,gold:111,level:3,progressionVersion:1,tradeOrder:{type:'meat',qty:2.5,completed:9},sheep:s.sheep});assert.equal(legacy.game.state.contracts.completed,9);assert.equal(legacy.game.state.contracts.slots[0].goods.meat,2.5);assert.equal(legacy.game.state.contracts.satisfaction,0);
 
   // Satisfaction accumulates in small steps and stops at the advertised production caps.
-  assert.equal(orders.bonuses(1).yield,1.001);assert.equal(orders.bonuses(1).growth,1.0005);assert.equal(orders.bonuses(999).yield,1.1);assert.equal(orders.bonuses(999).growth,1.05);
+  assert.equal(orders.bonuses(1).yield,1.002);assert.equal(orders.bonuses(1).growth,1.001);assert.equal(orders.bonuses(999).yield,1.2);assert.equal(orders.bonuses(999).growth,1.1);
   const plain=boot(),happy=boot();happy.game.state.contracts.satisfaction=100;
   for(const game of [plain.game,happy.game]){game.state.sheep.forEach(x=>x.wool=100);game.shear();}
-  assert.ok(Math.abs(happy.game.state.woolDrops[0].amount/plain.game.state.woolDrops[0].amount-1.1)<1e-9);
-  plain.game.state.sheep[0].wool=0;happy.game.state.sheep[0].wool=0;plain.game.tick();happy.game.tick();assert.ok(Math.abs(happy.game.state.sheep[0].wool/plain.game.state.sheep[0].wool-1.05)<1e-9);
+  assert.ok(Math.abs(happy.game.state.woolDrops[0].amount/plain.game.state.woolDrops[0].amount-1.2)<1e-9);
+  plain.game.state.sheep[0].wool=0;happy.game.state.sheep[0].wool=0;plain.game.tick();happy.game.tick();assert.ok(Math.abs(happy.game.state.sheep[0].wool/plain.game.state.sheep[0].wool-1.1)<1e-9);
 
   // Rare rolls require level, deliveries, no other rare order/pending reward, and cooldown.
   let book=orders.normalize(null,8);book.completed=15;book.specialUnlocked=true;
@@ -105,7 +105,7 @@ async function run(){
     st.upgrades.capacity=7;assert.equal(game.capacity(),20);const money=st.gold;game.upgrade('capacity');assert.equal(st.gold,money);
   }
   for(let i=1;i<unitCosts.length;i++)assert.ok(unitCosts[i]>=unitCosts[i-1]);
-  const retirement=boot({calendarVersion:1,gold:999,savings:10000000,sheep:s.sheep});assert.equal(retirement.game.state.retired,true);assert.equal(retirement.game.state.savings,10000000);
+  const retirement=boot({calendarVersion:1,gold:999,savings:10000000,sheep:s.sheep});assert.equal(retirement.game.state.retired,false);assert.equal(retirement.game.state.savings,10000000);
   const older=boot({calendarVersion:1,gold:999,savings:50000000,sheep:s.sheep});assert.equal(older.game.state.retired,true);assert.equal(older.game.state.savings,50000000);
   const rich=boot({calendarVersion:1,gold:999,savings:100000000,sheep:s.sheep});assert.equal(rich.game.state.savings,100000000);
 
@@ -118,7 +118,7 @@ async function run(){
     assert.ok(sim.slots.filter(orders.isRare).length<=1);assert.ok(sim.satisfaction<=100);
   }
   assert.ok(awards>0&&awards<20000/40);assert.ok((paid+awards*18000)/raw<1.35);
-  console.log('PASS: tutorial, six breeds/assets, independent orders, capped bonuses, 0.6% expansion / 3.15% rainbow orders, durable rewards, unlimited LV8 rainbows within pen capacity, slower growth, paid timed feeds, batch sales, 10-million goal, and affordable supplies.');
-  console.log(JSON.stringify({orders:20000,rainbowAwards:awards,rewardToRawRatio:(paid+awards*18000)/raw,maxYield:sim.satisfaction*.1,maxGrowth:sim.satisfaction*.05}));
+  console.log('PASS: tutorial, six breeds/assets, independent orders, capped bonuses, 0.6% expansion / 3.15% rainbow orders, durable rewards, unlimited LV8 rainbows within pen capacity, slower growth, paid timed feeds, batch sales, 50-million goal, and affordable supplies.');
+  console.log(JSON.stringify({orders:20000,rainbowAwards:awards,rewardToRawRatio:(paid+awards*18000)/raw,maxYield:sim.satisfaction*.2,maxGrowth:sim.satisfaction*.1,maxOrder:sim.satisfaction*.05}));
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

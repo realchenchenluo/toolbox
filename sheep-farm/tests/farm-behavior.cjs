@@ -242,9 +242,9 @@ function haul(boots,basket) {
   s.meat=1;g.sellMeat();assert.equal(s.earned,230);s.workshopUnlocked=true;s.upgrades.workshop=1;s.boxes.wool=1;g.sellBoxes();assert.equal(s.earned,450);
   s.boxes.wool=2;s.order={type:'wool',qty:2,reward:420};g.deliverOrder();assert.equal(s.earned,956);
   s.earned=9999980;g.bookIncome(20);assert.equal(s.earned,10000000);assert.equal(s.retired,false);
-  s.gold=10000000;g.depositSavings(9999999);assert.equal(s.savings,9999999);assert.equal(s.retired,false);
+  s.gold=50000000;g.depositSavings(49999999);assert.equal(s.savings,49999999);assert.equal(s.retired,false);
   g.retire();assert.equal(s.retirementClaimed,false);
-  g.depositSavings(1);assert.equal(s.savings,10000000);assert.equal(s.retired,true);
+  g.depositSavings(1);assert.equal(s.savings,50000000);assert.equal(s.retired,true);
   g.retire();assert.equal(s.retirementClaimed,true);assert.equal(t.nodes.get('modal').hidden,false);
 }
 // Both movement rates, wool growth and the game day clock are accelerated exactly as requested.

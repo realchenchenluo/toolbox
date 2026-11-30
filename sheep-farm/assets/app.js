@@ -4,7 +4,7 @@
   var SAVE_KEY = 'muyun-sheep-farm-v2';
   var PLATFORM_SAVE_KEY = 'muyun-sheep-farm-v3';
   var AUTO_SAVE_INTERVAL = 12000;
-  var RETIREMENT_GOAL = 10000000;
+  var RETIREMENT_GOAL = 50000000;
   var contractsEngine = window.FarmOrders;
   var breedingEngine = window.FarmBreeding;
   var supplyPrices = [2,3,6,15,50,150,500,2000];
@@ -46,7 +46,7 @@
     wool: { icon: '✦', name: '羊毛品种', desc: function (level) { return '羊毛品质提升 +' + (level * 10) + '%'; }, base: 220, max: 4 },
     growth: { icon: '↗', name: '营养配方', desc: function (level) { return '成长速度提升 +' + (level * 12) + '%'; }, base: 460, max: 4 },
     meat: { icon: '◇', name: '冷藏仓', desc: function (level) { return '羊肉售价提升 +' + (level * 15) + '%'; }, base: 620, max: 3 },
-    worker: { icon: '♙', name: '雇佣牧场工', desc: function (level) { return level ? '每趟搬 4 堆起，附近每次拾 2 堆' : '自动拾取羊毛，搬回收纳棚'; }, base: 480, max: 1 },
+    worker: { icon: '♙', name: '雇佣牧场工', desc: function (level) { return level>=3?'3人齐备，各自拾毛搬回仓库':level ? '已雇 '+level+'/3 人；下一人 LV'+workerUnlockAt(level+1) : 'LV3/5/7 可依次雇佣，共3人'; }, base: 480, max: 3 },
     boots: { icon: '↟', name: '工人靴子', desc: function (level) { return '行走速度 +' + level * 25 + '%'; }, base: 280, max: 3, requires: 'worker' },
     basket: { icon: '▤', name: '搬运背篓', desc: function (level) { return '每趟可搬 ' + workerCapacity(level) + ' 堆羊毛'; }, base: 360, max: 3, requires: 'worker' },
     hayBarn: { icon: '▥', name: '草料仓', desc: function (level) { return '干草容量 +' + Math.round(level * 12 * supplyScale()); }, base: 80, max: 3 },
@@ -60,7 +60,7 @@
   };
   var upgradeGroups = { pasture: ['capacity', 'hayBarn', 'cistern', 'feeder', 'clover', 'shade'], flock: ['wool', 'growth', 'shears','breederPen'], staff: ['worker', 'boots', 'basket'], trade: ['meat', 'merchant'] };
   var activeUpgradeGroup = 'pasture';
-  var activeFlockTab='breeding';
+  var activeFlockTab='breeding',nurseryQuantity=1,transferModalOpen=false;
   var recipeMeta = {
     wool: { name: '羊毛礼盒', input: 'wool', amount: 2, price: 220, label: '羊毛礼盒' },
     meat: { name: '鲜肉礼盒', input: 'meat', amount: 2.5, price: 380, label: '鲜肉礼盒' }
@@ -68,7 +68,7 @@
   var defaultState = {
     calendarVersion: 1, progressionVersion: 1, level: 1, savings: 0, breeds: { normal: true, gift:false, mint: false, peach: false, wish:false, rainbow: false }, breedStars:{}, day: 0, dayPhase: 0, gold: 300, earned: 0, careDone: false, retired: false, retirementClaimed: false, hay: 26, water: 22, wool: 0, meat: 0, happiness: 88, cycle: 0, savedAt: 0,
     upgrades: { capacity: 0, feeder: 0, wool: 0, growth: 0, meat: 0, worker: 0, workshop: 0, boots: 0, basket: 0, hayBarn: 0, cistern: 0, clover: 0, shade: 0, shears: 0, merchant: 0, breederPen: 0 },
-    worker: { x: 50, y: 88, mode: 'idle', targetId: '', carry: 0, count: 0, direction: 1, until: 0 },
+    worker: { x: 50, y: 88, mode: 'idle', targetId: '', carry: 0, count: 0, direction: 1, until: 0 }, extraWorkers:[],
     contracts: contractsEngine.normalize(null,1), breeding:{active:null,pending:null},
     feeds: {wool:0,growth:0},
     tutorial: {seen:false,done:false,steps:[false,false,false,false],supplies:{hay:false,water:false}},
@@ -245,7 +245,7 @@
     }).then(function (ok) { cloudBusy = false;cloudRequest+=1;render();return ok; });
   }
   function mergeState(base, saved) {
-    Object.keys(base).forEach(function (key) { if (saved[key] !== undefined && ['upgrades', 'sheep', 'worker', 'contracts', 'tutorial', 'breeds','feeds','breedStars','breeding'].indexOf(key) < 0) base[key] = saved[key]; });
+    Object.keys(base).forEach(function (key) { if (saved[key] !== undefined && ['upgrades', 'sheep', 'worker', 'contracts', 'tutorial', 'breeds','feeds','breedStars','breeding','extraWorkers'].indexOf(key) < 0) base[key] = saved[key]; });
     base.day = Math.max(0, (Number(saved.day) || 0) - (saved.calendarVersion === 1 ? 0 : 8));
     base.calendarVersion = 1;
     base.dayPhase = Math.max(0, Math.min(14, Math.floor(Number(base.dayPhase) || 0)));
@@ -256,7 +256,7 @@
     base.savings = Math.max(0, Math.floor(Number(saved.savings) || 0));
     // Legacy retired saves without a stored amount used the former 100-million goal.
     if (saved.retirementClaimed && saved.savings === undefined) base.savings = 100000000;
-    base.retired = base.savings >= RETIREMENT_GOAL;
+    base.retired = base.savings >= RETIREMENT_GOAL;if(!base.retired)base.retirementClaimed=false;
     Object.keys(breedMeta).forEach(function (key) { base.breeds[key] = key === 'normal' || !!(saved.breeds && saved.breeds[key]); });
     if (Array.isArray(saved.woolDrops)) base.woolDrops = saved.woolDrops.map(function (drop) { return { id: drop.id || 'drop-' + Date.now(), x: Number(drop.x) || 50, y: Number(drop.y) || 50, amount: Number(drop.amount) || .8 }; });
     if (saved.boxes) Object.keys(base.boxes).forEach(function (key) { if (saved.boxes[key] !== undefined) base.boxes[key] = Number(saved.boxes[key]) || 0; });
@@ -269,6 +269,8 @@
       if (['idle', 'walking', 'picking', 'carrying', 'unloading'].indexOf(base.worker.mode) < 0) base.worker.mode = 'idle';
       base.worker.carry = Math.max(0, Number(base.worker.carry) || 0); base.worker.count = Math.max(0, Number(base.worker.count) || 0);
     }
+    base.upgrades.worker=Math.max(0,Math.min(3,Math.floor(base.upgrades.worker||0)));
+    base.extraWorkers=[0,1].map(function(i){return normalizeWorker(saved.extraWorkers&&saved.extraWorkers[i],i+1);});
     base.contracts = contractsEngine.normalize(saved.contracts,base.level,saved.tradeOrder);
     base.breedStars=Object.create(null);Object.keys(breedMeta).forEach(function(key){base.breedStars[key]=key==='normal'?1:Math.max(0,Math.min(5,Math.floor(Number(saved.breedStars&&saved.breedStars[key])||0)));});
     base.breeding = {active:null,pending:null};
@@ -276,7 +278,7 @@
       if(saved.breeding.active&&breedingEngine.isSpecial(saved.breeding.active.breed))base.breeding.active={breed:saved.breeding.active.breed,star:Math.max(1,Math.min(5,Math.floor(Number(saved.breeding.active.star)||1))),ticks:Math.max(0,Math.floor(Number(saved.breeding.active.ticks)||0)),total:Math.max(1,Math.floor(Number(saved.breeding.active.total)||1)),parents:Array.isArray(saved.breeding.active.parents)?saved.breeding.active.parents.slice(0,2).map(String):[]};
       if(saved.breeding.pending&&breedingEngine.isSpecial(saved.breeding.pending.breed))base.breeding.pending={breed:saved.breeding.pending.breed,star:Math.max(1,Math.min(5,Math.floor(Number(saved.breeding.pending.star)||1)))};
     }
-    ['wool','growth'].forEach(function (kind) {base.feeds[kind] = Math.max(0,Math.min(60,Math.floor(Number(saved.feeds && saved.feeds[kind]) || 0)));});
+    ['wool','growth'].forEach(function (kind) {base.feeds[kind] = Math.max(0,Math.min(72,Math.floor(Number(saved.feeds && saved.feeds[kind]) || 0)));});
     base.tutorial = saved.tutorial ? {seen:!!saved.tutorial.seen,done:!!saved.tutorial.done,steps:[0,1,2,3].map(function (i) {return !!(saved.tutorial.steps && saved.tutorial.steps[i]);})} : {seen:true,done:true,steps:[true,true,true,true]};
     base.tutorial.supplies={hay:!!(base.tutorial.steps[0] || saved.tutorial&&saved.tutorial.supplies&&saved.tutorial.supplies.hay),water:!!(base.tutorial.steps[0] || saved.tutorial&&saved.tutorial.supplies&&saved.tutorial.supplies.water)};
     base.sheep = saved.sheep.map(function (sheep, index) {
@@ -373,7 +375,7 @@
     if (state.savings < RETIREMENT_GOAL) { showToast('退休积蓄还差 ¥' + formatIncome(RETIREMENT_GOAL - state.savings) + '。'); return; }
     state.retired = true; state.retirementClaimed = true; saveState(false);
     var modal = document.getElementById('modal');
-    document.getElementById('modal-kicker').textContent = '一千万退休计划';
+    document.getElementById('modal-kicker').textContent = '五千万退休计划';
     document.getElementById('modal-title').textContent = '羊场交给下一代';
     document.getElementById('modal-copy').textContent = '你带着攒下的积蓄退休，故事停在自己亲手经营好的牧场。';
     document.getElementById('modal-body').innerHTML = '<div class="retirement-ending"><span class="ending-sheep">♧</span><strong>¥' + formatIncome(state.savings) + '</strong><small>这座羊场，会记得你回来过。</small></div>';
@@ -395,7 +397,8 @@
   function woolPrice() { return Math.round((56 + state.upgrades.wool * 7) * tradeBonus() * seasonInfo().sales * (1+abilities().woolSale)); }
   function meatPrice() { return Math.round(118 * (1 + state.upgrades.meat * .15) * tradeBonus() * seasonInfo().sales * (1+abilities().meatSale)); }
   function customerBonuses() { return contractsEngine.bonuses(state.contracts.satisfaction); }
-  function upgradeCost(key) { return Math.round(upgradeMeta[key].base * [1,2.25,4.5,8,12,18,26][Math.min(6,state.upgrades[key])] / 10) * 10; }
+  function workerUnlockAt(count){return [3,5,7][Math.max(0,Math.min(2,count-1))];}
+  function upgradeCost(key) { if(key==='worker')return [480,1600,5200][Math.min(2,state.upgrades.worker)];return Math.round(upgradeMeta[key].base * [1,2.25,4.5,8,12,18,26][Math.min(6,state.upgrades[key])] / 10) * 10; }
   function recipeUnitPrice(type) { var meta = recipeMeta[type],stage=Math.max(0,farmLevel()-1); return Math.max(Math.ceil(meta.price*(1+stage*.04)),Math.ceil(meta.amount * (type === 'wool' ? woolPrice() : meatPrice()) * (1.25+stage*.03))); }
   function specialFeedPrice(kind) { return (kind==='wool'?500:800)*[1,1,1,2,4,8,16,32][Math.min(7,Math.max(0,farmLevel()-1))]; }
   function buySpecialFeed(kind) {
@@ -408,7 +411,7 @@
     var panel=document.getElementById('special-feed-panel');if(panel)panel.hidden=farmLevel()<3;
     ['wool','growth'].forEach(function(kind){var active=state.feeds[kind]>0,button=document.querySelector('[data-feed-kind="'+kind+'"]');setText(kind+'-feed-price','¥'+gold(specialFeedPrice(kind)));setText(kind+'-feed-time',active?'剩余 '+state.feeds[kind]*4+' 秒':'未使用');if(button){button.disabled=!!(platformStorage&&!storageHydrated)||active||state.gold<specialFeedPrice(kind);button.textContent=active?'生效中':'购买使用';}});
   }
-  function orderReward() { return Math.max(state.order.reward,Math.ceil(state.order.qty * recipeUnitPrice(state.order.type) * 1.15)); }
+  function orderReward() { return Math.ceil(Math.max(state.order.reward,Math.ceil(state.order.qty * recipeUnitPrice(state.order.type) * 1.15))*customerBonuses().order); }
   function farmLevel() { return state.level; }
   function featureLevel(key) { return upgradeLevels[key] || 1; }
   function flockBonus(breed) { return 1 + Math.min(3, state.sheep.filter(function (s) { return s.breed === breed; }).length) * .2; }
@@ -450,8 +453,9 @@
     renderClock();
     setText('weather-icon', isNight() ? '☾' : '☀');
     if (document.body && document.body.classList) document.body.classList.toggle('night-mode', isNight());
-    if(document.body&&document.body.classList){['spring','summer','autumn','winter'].forEach(function(name,i){document.body.classList.toggle('season-'+name,seasonInfo().index===i);});}
+    if(document.body&&document.body.classList){['spring','summer','autumn','winter'].forEach(function(name,i){document.body.classList.toggle('season-'+name,seasonInfo().index===i);var scene=document.getElementById('pasture-scene');if(scene&&seasonInfo().index===i)scene.setAttribute('data-season',name);});}
     if (document.getElementById('pasture-scene')) document.getElementById('pasture-scene').classList.toggle('night-mode', isNight());
+    if(window.FarmSeasons&&window.FarmSeasons.refresh)window.FarmSeasons.refresh();
     setText('gold-value', gold(state.gold)); setText('sheep-count', state.sheep.length); setText('sheep-capacity', '/ ' + (capacity()+breederCapacity()));
     setText('happiness-value', Math.round(state.happiness) + '%');
     renderSupplies();
@@ -471,6 +475,7 @@
     renderSheep(); renderDrops(); renderWorker(); renderTable(); renderUpgrades(); renderTradeOrder(); renderWorkshop(); renderControls(); renderProgression(); renderBreeds();renderSpecialFeeds();renderBreedingYard();if(activeFlockTab==='atlas')renderBreedAtlas();
     if (grassField) grassField.attach();
     if (saleModalOpen) renderButcherChoices();
+    if(transferModalOpen)renderBreederTransfer();
     document.getElementById('pasture-clover').hidden = !state.upgrades.clover;
     document.getElementById('shade-tree').hidden = !state.upgrades.shade;
     var tip = tips[state.cycle % tips.length]; setText('tip-text', tip);
@@ -554,7 +559,7 @@
   function sheepFeet(sheep) { return isAdult(sheep) ? 21 : 20; }
   function grassActors() {
     var actors = pastureSheep().map(function (sheep) { return { id:'sheep-' + sheep.id, x:sheep.x, y:sheep.y, feet:sheepFeet(sheep), direction:sheep.direction }; });
-    if (state.upgrades.worker) actors.push({ id:'farm-worker', x:state.worker.x, y:state.worker.y, feet:8, direction:state.worker.direction });
+    workerTeam().forEach(function(w,i){actors.push({id:'farm-worker-'+i,x:w.x,y:w.y,feet:8,direction:w.direction});});
     return actors;
   }
   function renderSheep() {
@@ -593,13 +598,13 @@
   function renderUpgrades() {
     var list = document.getElementById('upgrade-list');
     var html = upgradeGroups[activeUpgradeGroup].map(function (key) {
-      var meta = upgradeMeta[key], level = state.upgrades[key], cost = upgradeCost(key), maxed = level >= meta.max, required = featureLevel(key), locked = farmLevel() < required && !level;
-      if (locked) return required === farmLevel() + 1 ? '<div class="locked-feature"><span>▣</span><div><strong>' + meta.name + '</strong><small>牧场 LV' + required + ' 后开放 · 再花费 ¥' + cost + ' 解锁</small></div></div>' : '';
+      var meta = upgradeMeta[key], level = state.upgrades[key], cost = upgradeCost(key), maxed = level >= meta.max, required = key==='worker'?workerUnlockAt(level+1):featureLevel(key), locked = farmLevel() < required && !maxed;
+      if (locked&&!level) return required === farmLevel() + 1 ? '<div class="locked-feature"><span>▣</span><div><strong>' + meta.name + '</strong><small>牧场 LV' + required + ' 后开放 · 再花费 ¥' + cost + ' 解锁</small></div></div>' : '';
       var prerequisite = meta.requires && !state.upgrades[meta.requires];
       var dots = ''; for (var i = 0; i < meta.max; i += 1) dots += '<i class="' + (i < level ? 'filled' : '') + '"></i>';
       var symbols = { capacity: 'barn', feeder: 'hay', wool: 'sheep', growth: 'clover', meat: 'meat', worker: 'worker', boots: 'worker', basket: 'order', hayBarn: 'hay', cistern: 'water', clover: 'clover', shade: 'tree', shears: 'shear', merchant: 'market', workshop: 'barn' };
       var unaffordable = state.gold < cost;
-      return '<div class="upgrade-item"><span class="upgrade-symbol"><span class="px-icon icon-' + symbols[key] + '" aria-hidden="true"></span></span><div class="upgrade-copy"><strong>' + meta.name + '<span class="upgrade-level">' + level + '/' + meta.max + '</span></strong><small>' + (maxed ? meta.desc(level) : '下一级：' + meta.desc(level + 1)) + '</small><span class="level-dots">' + dots + '</span></div><button class="upgrade-button" type="button" data-upgrade="' + key + '" ' + (maxed || locked || prerequisite || unaffordable ? 'disabled' : '') + ' title="' + (unaffordable && !maxed ? '还差 ¥' + gold(cost - state.gold) : '升级立即生效') + '">' + (maxed ? (meta.max === 1 ? '已解锁' : '已满级') : prerequisite ? '先雇工' : locked ? '需 LV' + meta.unlockAt : '升级<br>¥' + gold(cost)) + '</button></div>';
+      return '<div class="upgrade-item"><span class="upgrade-symbol"><span class="px-icon icon-' + symbols[key] + '" aria-hidden="true"></span></span><div class="upgrade-copy"><strong>' + meta.name + '<span class="upgrade-level">' + level + '/' + meta.max + '</span></strong><small>' + (maxed ? meta.desc(level) : '下一级：' + meta.desc(level + 1)) + '</small><span class="level-dots">' + dots + '</span></div><button class="upgrade-button" type="button" data-upgrade="' + key + '" ' + (maxed || locked || prerequisite || unaffordable ? 'disabled' : '') + ' title="' + (unaffordable && !maxed ? '还差 ¥' + gold(cost - state.gold) : '升级立即生效') + '">' + (maxed ? (meta.max === 1 ? '已解锁' : '已满级') : prerequisite ? '先雇工' : locked ? '需 LV' + required : '升级<br>¥' + gold(cost)) + '</button></div>';
     }).join('') || '<p class="progression-note">继续提升牧场等级，逐步开放这里的新设施。</p>';
     listHTML(list,html);
     document.getElementById('staff-status').hidden = activeUpgradeGroup !== 'staff' || !state.upgrades.worker;
@@ -616,30 +621,42 @@
     var ordersLocked = farmLevel() < 3;
     document.getElementById('order-content').hidden = ordersLocked;
     document.getElementById('order-locked').hidden = !ordersLocked;
-    document.getElementById('late-workshop').hidden = !state.workshopUnlocked;
+    document.getElementById('late-workshop').hidden = !state.workshopUnlocked;var workshopTab=document.querySelector('.control-tab[data-panel-tab="workshop"]');if(workshopTab)workshopTab.hidden=!state.workshopUnlocked;document.querySelector('.control-tabs').style.gridTemplateColumns='repeat('+(state.workshopUnlocked?7:6)+',minmax(0,1fr))';
     renderAbilitySummary();
     setText('flock-bonus', '羊种光环：长毛 +' + Math.round((flockBonus('mint') - 1) * 100) + '% · 成长 +' + Math.round((flockBonus('peach') - 1) * 100) + '%；客户加成：产毛 +' + number((customerBonuses().yield-1)*100,1) + '% · 长毛 +' + number((customerBonuses().growth-1)*100,2) + '%');
   }
   function breedCards() {
     var loading=platformStorage && !storageHydrated;
     var html = Object.keys(breedMeta).filter(function(key){return !breedMeta[key].special||state.breeds[key];}).map(function (key) {
-      var meta = breedMeta[key], unlocked = state.breeds[key], locked = farmLevel() < meta.level, price=breedPurchasePrice(key);
-      var canBuy = state.gold >= price && pastureSheep().length < capacity();
-      var reason=loading?'存档读取中':locked?'需要牧场 LV'+meta.level:unlocked?pastureSheep().length>=capacity()?'羊圈已满':state.gold<price?'还差 ¥'+gold(price-state.gold):'':state.gold<meta.unlock?'解锁还差 ¥'+gold(meta.unlock-state.gold):'';
+      var meta = breedMeta[key], unlocked = state.breeds[key], locked = farmLevel() < meta.level, price=breedPurchasePrice(key),quote=buyQuote(key,nurseryQuantity),count=nurseryQuantity;
+      var canBuy = quote.ok;
+      var reason=loading?'存档读取中':locked?'需要牧场 LV'+meta.level:unlocked?quote.reason:state.gold<meta.unlock?'解锁还差 ¥'+gold(meta.unlock-state.gold):'';
       var star=meta.special?' · 当前星级 ★'+Math.max(1,state.breedStars[key]||1):'';
       var visual=meta.special?' data-breed-color="'+meta.color+'"':' class="breed-portrait"';
       if(meta.special&&window.FarmSheepFrames){window.FarmSheepFrames.preload('./assets/sheep/young-'+key+'-wool');visual=' class="breed-portrait"';}
       var portrait=meta.special&&window.FarmSheepFrames?window.FarmSheepFrames.resolve('./assets/sheep/young-'+key+'-wool-idle-0.png'):'./assets/sheep/young-'+key+'-wool-idle.png';
-      return '<div class="breed-card breed-' + key + (locked ? ' future-breed' : '') + '"><img '+visual+' src="'+portrait+'" width="64" height="64" alt="' + meta.name + '羊仔"><div><strong>' + meta.name + star+'</strong><small>' + meta.desc + (key==='rainbow'?'<br>品种数量不限，仍受羊圈总容量限制':'') + '</small><details class="breed-tip"><summary>什么时候值得买？</summary><p>'+esc(window.FarmHelp.breedTip(key))+'</p></details><em>LV' + meta.level + (meta.unlock ? ' · 解锁 ¥' + gold(meta.unlock) : ' · 无需解锁') + '<br>羊仔 ¥' + gold(price) + ' / 只</em>'+(reason?'<span class="purchase-reason">'+reason+'</span>':'')+'</div><button type="button" ' + (unlocked ? 'data-buy-breed="' + key + '"' : 'data-unlock-breed="' + key + '"') + (loading || locked || (unlocked ? !canBuy : state.gold < meta.unlock) ? ' disabled' : '') + '>' + (locked ? 'LV' + meta.level + '开放' : unlocked ? '购买羊仔<br>¥' + gold(price) : '解锁品种<br>¥' + gold(meta.unlock)) + '</button></div>';
+      return '<div class="breed-card breed-' + key + (locked ? ' future-breed' : '') + '"><img '+visual+' src="'+portrait+'" width="64" height="64" alt="' + meta.name + '羊仔"><div><strong>' + meta.name + star+'</strong><small>' + (meta.special?breedingEngine.abilityText(breedingEngine.byId[key],state.breedStars[key]||1)+'。成年生效，同种取最高星。':meta.desc) + (key==='rainbow'?'<br>品种数量不限，仍受羊圈总容量限制':'') + '</small><details class="breed-tip"><summary>什么时候值得买？</summary><p>'+esc(window.FarmHelp.breedTip(key,state.breedStars[key]||1))+'</p></details><em>LV' + meta.level + (meta.unlock ? ' · 解锁 ¥' + gold(meta.unlock) : ' · 无需解锁') + '<br>羊仔 ¥' + gold(price) + ' / 只</em>'+(reason?'<span class="purchase-reason">'+reason+'</span>':'')+'</div><button type="button" ' + (unlocked ? 'data-buy-breed="' + key + '"' : 'data-unlock-breed="' + key + '"') + (loading || locked || (unlocked ? !canBuy : state.gold < meta.unlock) ? ' disabled' : '') + '>' + (locked ? 'LV' + meta.level + '开放' : unlocked ? '购买 '+count+' 只<br>¥' + gold(quote.total) : '解锁品种<br>¥' + gold(meta.unlock)) + '</button></div>';
     }).join('');
     if (state.contracts.pendingRainbow) html = '<div class="rainbow-claim"><img src="./assets/sheep/young-rainbow-wool-idle.png" alt="彩虹羊仔"><div><strong>订单奖励 · 彩虹羊仔 ×'+state.contracts.pendingRainbow+'</strong><small>' + (farmLevel()<8?'奖励已保留，达到 LV8 后领取。': pastureSheep().length >= capacity() ? '羊圈已满，扩建或腾出空位后领取。' : '已为你保留，每次领取 1 只加入羊群。') + '</small></div><button type="button" data-action="claim-rainbow"' + (farmLevel()<8 || pastureSheep().length >= capacity() || loading ? ' disabled' : '') + '>领取羊仔</button></div>' + html;
     return html;
   }
   function renderBreeds() {
     var inline = document.getElementById('breed-list'), nursery = document.getElementById('nursery-list');if(!inline&&!nursery)return;var html = breedCards();
+    document.querySelectorAll('[data-buy-count]').forEach(function(n){n.classList.toggle('active',Number(n.getAttribute('data-buy-count'))===nurseryQuantity);});
     listHTML(inline,html);listHTML(nursery,html);
   }
-  function renderAbilitySummary(){var e=abilities(),node=document.getElementById('ability-summary');if(!node)return;listHTML(node,e.active.length?'<strong>成年羊正在帮忙</strong>'+e.active.map(function(id){var b=breedingEngine.byId[id];return '<p><b>'+b.name+'</b><span>'+b.ability.text+'</span></p>';}).join(''):'<p>育种羊成年后获得特殊能力。留在草场或种羊栏均有效，同品种不叠加。</p>');}
+  function renderAbilitySummary(){var e=abilities(),node=document.getElementById('ability-summary');if(!node)return;listHTML(node,e.active.length?'<strong>成年羊正在帮忙</strong>'+e.active.map(function(id){var b=breedingEngine.byId[id];return '<p><b>'+b.name+' ★'+e.stars[id]+'</b><span>'+breedingEngine.abilityText(b,e.stars[id])+'</span></p>';}).join(''):'<p>育种羊成年后生效。星级越高能力越强；同品种只取场内最高星，不重复叠加。</p>');}
+  function renderBreederTransfer(){
+    var available=pastureSheep().filter(function(s){return isAdult(s)&&!isActiveBreedingParent(s.id);}),free=breederCapacity()-breederSheep().length;
+    setText('modal-copy','点击入棚后自动留作种羊；成年后才能转入。现余 '+Math.max(0,free)+' 个位置。');
+    listHTML(document.getElementById('modal-body'),'<div class="transfer-list">'+(available.length?available.map(function(s){return '<article><img src="'+sheepArtSource(s)+'" width="52" height="52" alt=""><div><strong>'+breedMeta[s.breed].name+' ★'+s.star+'</strong><small>'+Math.floor(s.age)+' 日龄 · 羊毛 '+Math.floor(s.wool)+'%</small></div><button type="button" data-breeder-add="'+esc(s.id)+'" '+(free<=0?'disabled':'')+'>入棚</button></article>';}).join(''):'<p>草场里暂时没有空闲成年羊，等羊仔长到60日龄再来。</p>')+'</div>');
+  }
+  function openBreederTransfer(){
+    if(!breederCapacity()){showToast('LV6 后先购买种羊牧栏。');return;}
+    closeModal();transferModalOpen=true;modalReturnFocus=document.activeElement;
+    setText('modal-kicker','育种管理');setText('modal-title','选成年羊入棚');document.getElementById('modal').hidden=false;
+    renderBreederTransfer();resetModalScroll();
+  }
   function isActiveBreedingParent(id){return !!(state.breeding.active&&state.breeding.active.parents.indexOf(id)>=0);}
   function renderBreedingYard(){
     var panel=document.getElementById('breeding-yard');if(!panel)return;
@@ -657,11 +674,12 @@
     if(farmLevel()<6)markup='<div class="breeding-locked"><strong>种羊棚 · 牧场 LV6 开放</strong><p>成年羊可以分流到种羊棚。达到 LV6 后升级「种羊牧栏」，两只成年羊就能按培育顺序繁育新品种。</p></div>';
     else {
       var capacityNow=breederCapacity(),space=capacityNow-flock.length;
-      markup='<div class="breeding-summary"><span>种羊 '+flock.length+' / '+capacityNow+'</span><span>成年种羊 '+flock.filter(isAdult).length+' 只</span><span>种羊棚自带草料与水位</span></div><div class="breeder-roster">'+(flock.length?flock.map(function(s){return '<div class="breeder-animal"><img src="'+sheepArtSource(s)+'" alt=""><span>'+breedMeta[s.breed].name+(s.star>1?' ★'+s.star:'')+'</span><small>'+(isAdult(s)?'成年':'幼羊 · '+Math.floor(s.age)+' 日龄')+(isActiveBreedingParent(s.id)?' · 配对中':'')+'</small></div>';}).join(''):'<p>种羊栏目前空着。去羊群面板把成年羊送过来。</p>')+'</div>';
+      markup='<div class="breeding-summary"><span>种羊 '+flock.length+' / '+capacityNow+'</span><span>成年种羊 '+flock.filter(isAdult).length+' 只</span><span>种羊棚自带草料与水位</span></div><div class="breeder-roster">'+(flock.length?flock.map(function(s){return '<div class="breeder-animal"><img src="'+sheepArtSource(s)+'" alt=""><span>'+breedMeta[s.breed].name+(s.star>1?' ★'+s.star:'')+'</span><small>'+(isAdult(s)?'成年':'幼羊 · '+Math.floor(s.age)+' 日龄')+(isActiveBreedingParent(s.id)?' · 配对中':'')+'</small></div>';}).join(''):'<p>种羊栏空着。点下方按钮，直接选成年羊入棚。</p>')+'</div>';
+      if(state.upgrades.breederPen>0)markup+='<button type="button" class="breeder-transfer-button" data-action="breeder-transfer" '+(space<=0?'disabled':'')+'>＋ 选择成年羊入棚 · 余 '+Math.max(0,space)+' 位</button>';
       if(state.upgrades.breederPen<1)markup+='<p class="breeding-upgrade-hint">先到「升级 · 羊群培育」购买种羊牧栏，解锁 2 个独立位置。</p>';
       else if(!active&&!pending)markup+='<div class="breeding-form"><label>种羊 A<select id="breeder-parent-a" data-breeder-parent="a">'+options+'</select></label><label>种羊 B<select id="breeder-parent-b" data-breeder-parent="b">'+options+'</select></label><label>后代配方<select id="breeding-target" data-breeding-target>'+targetOptions+'</select></label><button type="button" class="pixel-primary" data-action="start-breeding" '+(!breedingSelection.parentA||!breedingSelection.parentB||!breedingSelection.breed?'disabled':'')+'>培育新品种</button></div>';
       if(active){var percent=Math.round((active.total-active.ticks)/active.total*100);markup+='<div class="breeding-active"><div><strong>培育中 · '+breedMeta[active.breed].name+' ★'+active.star+'</strong><span>'+active.ticks*4+' 秒后完成</span></div><div class="breeding-meter"><i style="width:'+percent+'%"></i></div><small>所选种羊暂时不能转栏或出栏，仍会生长羊毛。</small></div>';}
-      if(pending){var meta=breedMeta[pending.breed];markup+='<div class="breeding-result"><span class="breed-star">★'+pending.star+'</span><div><strong>'+meta.name+' 培育成功</strong><p>'+breedingEngine.byId[pending.breed].ability.text+'</p><small>产毛 ×'+(meta.wool*breedingEngine.starYield(pending.star)).toFixed(2)+' · 羊肉 ×'+(meta.meat*breedingEngine.starYield(pending.star)).toFixed(2)+' · 已加入羊种商店</small></div><button type="button" class="pixel-primary" data-action="claim-bred" '+(pastureSheep().length>=capacity()?'disabled':'')+'>领回羊群</button></div>';}
+      if(pending){var meta=breedMeta[pending.breed];markup+='<div class="breeding-result"><span class="breed-star">★'+pending.star+'</span><div><strong>'+meta.name+' 培育成功</strong><p>'+breedingEngine.abilityText(breedingEngine.byId[pending.breed],pending.star)+'</p><small>产毛 ×'+(meta.wool*breedingEngine.starYield(pending.star)).toFixed(2)+' · 羊肉 ×'+(meta.meat*breedingEngine.starYield(pending.star)).toFixed(2)+' · 已加入羊种商店</small></div><button type="button" class="pixel-primary" data-action="claim-bred" '+(pastureSheep().length>=capacity()?'disabled':'')+'>领回羊群</button></div>';}
       if(space<=0&&state.upgrades.breederPen>0)markup+='<p class="breeding-note">'+(state.upgrades.breederPen<3?'种羊棚已满；升级牧栏可增加 2 个位置，最高 6 只。':'6 个种羊位已满，可把空闲种羊移回羊群。')+'</p>';
     }
     listHTML(panel,markup);
@@ -673,16 +691,17 @@
     var markup=breedingEngine.species.map(function(species){
       var discovered=!!state.breeds[species.id],best=state.breedStars[species.id]||0,parents=species.parents.map(function(id){return breedMeta[id].name;}).join(' + '),meta=breedMeta[species.id];
       var art=window.FarmSheepFrames?window.FarmSheepFrames.resolve('./assets/sheep/young-'+species.id+'-wool-idle-0.png'):'./assets/sheep/young-normal-wool-idle.png';
-      return '<article class="atlas-species '+(discovered?'is-discovered':'is-hidden')+'"><div class="atlas-art"><img src="'+art+'" alt="" loading="lazy"></div><div class="atlas-copy"><strong>'+species.name+(discovered?' · ★'+best:' · 未发现')+'</strong><p class="atlas-ability">'+species.ability.name+' · '+species.ability.text+'</p><small>配方：'+parents+'</small><small>'+(discovered?'羊毛 ×'+(meta.wool*breedingEngine.starYield(best)).toFixed(2)+' · 羊肉 ×'+(meta.meat*breedingEngine.starYield(best)).toFixed(2):'需要牧场 LV'+meta.level+' · 培育后可购买')+'</small></div><span class="atlas-tier">'+species.tier+'阶</span></article>';
+      return '<article class="atlas-species '+(discovered?'is-discovered':'is-hidden')+'"><div class="atlas-art"><img src="'+art+'" alt="" loading="lazy"></div><div class="atlas-copy"><strong>'+species.name+(discovered?' · ★'+best:' · 未发现')+'</strong><p class="atlas-ability">'+species.ability.name+' · '+breedingEngine.abilityText(species,best||1)+'</p><small>配方：'+parents+'</small><small>'+(discovered?'羊毛 ×'+(meta.wool*breedingEngine.starYield(best)).toFixed(2)+' · 羊肉 ×'+(meta.meat*breedingEngine.starYield(best)).toFixed(2):'需要牧场 LV'+meta.level+' · 培育后可购买')+'</small></div><span class="atlas-tier">'+species.tier+'阶</span></article>';
     }).join('');
     listHTML(atlas,markup);
     setText('atlas-progress',breedingEngine.species.filter(function(s){return state.breeds[s.id];}).length+' / '+breedingEngine.species.length+' 已发现');
   }
   function openNursery() {
+    saleModalOpen=false;transferModalOpen=false;modalReturnFocus=document.activeElement;
     document.getElementById('modal-kicker').textContent = '羊种商店 · LV' + farmLevel();
     document.getElementById('modal-title').textContent = '挑一只羊仔回家';
     document.getElementById('modal-copy').textContent = '幼羊也可剪毛，60 日龄后才能出栏。基础特殊品种付费解锁；育种新品种首次培育后才会出现在这里，高星羊仔价格更高。';
-    document.getElementById('modal-body').innerHTML = '<div id="nursery-list">' + breedCards() + '</div>';
+    document.getElementById('modal-body').innerHTML = '<div class="nursery-quantity"><strong>每次购买数量</strong><div class="quantity-options"><button type="button" data-buy-count="1">单只</button><button type="button" data-buy-count="5">5只</button><button type="button" data-buy-count="10">10只</button><label>自定 <input id="nursery-quantity" type="number" min="1" max="9999" step="1" inputmode="numeric" value="'+nurseryQuantity+'" aria-label="每次购羊数量"></label></div><p>整批购买；金币或空位不足时不会扣费。</p></div><div id="nursery-list">' + breedCards() + '</div>';
     document.getElementById('modal').hidden = false;resetModalScroll();
   }
   function tutorialStep() { return state.tutorial.steps.indexOf(false) < 0 ? 4 : state.tutorial.steps.indexOf(false); }
@@ -698,7 +717,7 @@
     var modal = document.getElementById('modal');
     document.getElementById('modal-kicker').textContent = '欢迎回家';
     document.getElementById('modal-title').textContent = '从三只小羊开始';
-    document.getElementById('modal-copy').textContent = '你继承了家里的羊场。用 300 金币起步，攒够 1000 万退休。';
+    document.getElementById('modal-copy').textContent = '你继承了家里的羊场。用 300 金币起步，攒够 5000 万退休。';
     document.getElementById('modal-body').innerHTML = '<div class="welcome-flock"><img src="./assets/sheep/young-normal-wool-idle.png" alt="小羊"><img src="./assets/sheep/young-normal-wool-sit.png" alt=""><img src="./assets/sheep/young-normal-wool-idle.png" alt=""></div><ol class="welcome-steps"><li><b>1</b><div><strong>左边添草，右边加水</strong><small>各点一次就够，每次补一格，花 2 金币。</small></div></li><li><b>2</b><div><strong>毛满 100% 后点“剪羊毛”</strong><small>幼羊也能剪，不用等成年；等按钮亮起。</small></div></li><li><b>3</b><div><strong>点草地上的羊毛，把它捡起来</strong><small>剪完只是掉在地上，捡起才进入仓库。</small></div></li><li><b>4</b><div><strong>去集市，出售羊毛</strong><small>卖出才有现金。先留补给钱，再升级或买羊。</small></div></li></ol><button class="welcome-start" type="button" data-action="start-tutorial">带我赚第一笔金币</button><button class="welcome-skip" type="button" data-action="skip-tutorial">我会玩了，跳过指引</button>';
     modal.classList.add('onboarding-open');modal.hidden = false;resetModalScroll();renderClock();
     var start = modal.querySelector('.welcome-start');if (start && typeof start.focus === 'function') start.focus();
@@ -726,6 +745,8 @@
     document.querySelectorAll('.wool-drop').forEach(function(n){n.classList.toggle('tutorial-focus',step===2);});
   }
   function showPanel(name) {
+    var grid=document.querySelector('.game-grid');if(grid)grid.classList.toggle('workshop-open',name==='workshop');
+    var nextView=document.querySelector('[data-panel-view="'+name+'"]');if(nextView)nextView.scrollTop=0;
     document.querySelectorAll('[data-panel-tab]').forEach(function (tab) {tab.classList.toggle('active',tab.getAttribute('data-panel-tab') === name);});
     document.querySelectorAll('[data-panel-view]').forEach(function (view) {view.classList.toggle('active',view.getAttribute('data-panel-view') === name);});
     if(name==='breeding'){
@@ -742,6 +763,7 @@
   function helpContext(){return {level:farmLevel(),breeds:breedMeta,levels:levelMeta,workerCost:upgradeMeta.worker.base};}
   function helpTabs(tab){return '<nav class="help-tabs" aria-label="玩法分类">'+[['quick','四步入门'],['route','发育路线'],['breeds','羊种能力'],['rules','常见问题']].map(function(t){return '<button type="button" data-help-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</nav>';}
   function openRules(tab) {
+    saleModalOpen=false;transferModalOpen=false;
     tab=typeof tab==='string'?tab:'quick';
     var modal = document.getElementById('modal');
     modalReturnFocus = document.activeElement;
@@ -759,7 +781,7 @@
   }
   function closeModal() {
     var modal = document.getElementById('modal'); modal.hidden = true; modal.classList.remove('rules-open');
-    modal.classList.remove('sale-open');saleModalOpen=false;saleSelection=Object.create(null);
+    modal.classList.remove('sale-open');saleModalOpen=false;transferModalOpen=false;saleSelection=Object.create(null);
     modal.classList.remove('onboarding-open');
     var wasOnboarding = onboardingOpen; onboardingOpen = false;
     if (wasOnboarding) {state.tutorial.seen = true;clockPhaseStartedAt = Date.now();render();saveState(false);}
@@ -769,7 +791,8 @@
   function renderTradeOrder() {
     var book = state.contracts, bonus = customerBonuses(), locked = farmLevel() < 3, loading = platformStorage && !storageHydrated;
     setText('trade-count',book.completed);setText('customer-score',book.satisfaction + '/100');
-    setText('customer-yield','+' + number((bonus.yield-1)*100,1) + '%');setText('customer-growth','+' + number((bonus.growth-1)*100,2) + '%');
+    setText('customer-yield','+' + number((bonus.yield-1)*100,1) + '%');setText('customer-order','+'+number((bonus.order-1)*100,2)+'%');setText('customer-title',book.satisfaction>=100?'长期客户':book.satisfaction>=60?'熟客':book.satisfaction>=25?'回头客':'新客');
+    setText('customer-growth','+' + number((bonus.growth-1)*100,2) + '%');
     document.getElementById('customer-fill').style.width = book.satisfaction + '%';
     var contractsHTML = book.slots.slice(0,contractsEngine.slotsForLevel(farmLevel())).map(function (order,index) {
       var rare = contractsEngine.isRare(order), ready = Object.keys(order.goods).every(function (key) {return state[key]+1e-9 >= order.goods[key];});
@@ -783,7 +806,7 @@
     setText('pending-rainbow-copy','奖励羊仔 ×'+book.pendingRainbow+' 已保留');
     if(pending){var claim=pending.querySelector('button');if(claim){claim.disabled=farmLevel()<8||pastureSheep().length>=capacity()||loading;claim.textContent=farmLevel()<8?'LV8 领取':'领取';}}
   }
-  function tradeReward(order) { return Math.round(contractsEngine.reward(order || state.contracts.slots[0],{wool:woolPrice(),meat:meatPrice()})*(contractsEngine.isRare(order||state.contracts.slots[0])?1:1+abilities().order)); }
+  function tradeReward(order) { return Math.round(contractsEngine.reward(order || state.contracts.slots[0],{wool:woolPrice(),meat:meatPrice()})*(contractsEngine.isRare(order||state.contracts.slots[0])?1:(1+abilities().order)*customerBonuses().order)); }
   function placeRainbowReward() {
     if (!state.contracts.pendingRainbow || farmLevel()<8 || pastureSheep().length>=capacity()) return false;
     state.contracts.pendingRainbow -= 1;addSheep('rainbow');return true;
@@ -859,7 +882,7 @@
     }
     if(farmLevel()<6||!state.upgrades.breederPen){showToast('牧场 LV6 后，在升级页购买种羊牧栏才能分流成年羊。');return false;}
     if(breederSheep().length>=breederCapacity()){showToast('种羊棚已满，升级牧栏可增加 2 个位置。');return false;}
-    sheep.area='breeding';sheep.tx=undefined;sheep.action='idle';sheep.actionUntil=0;render();saveState(false);showToast('成年羊已分流到种羊棚。');return true;
+    sheep.area='breeding';if(!breedingSelection.parentA)breedingSelection.parentA=id;else if(!breedingSelection.parentB)breedingSelection.parentB=id;sheep.tx=undefined;sheep.action='idle';sheep.actionUntil=0;render();saveState(false);showToast('成年羊已分流到种羊棚。');return true;
   }
   function startBreeding(parentAId,parentBId,targetId){
     var a=find(parentAId),b=find(parentBId),species=breedingEngine.byId[targetId];
@@ -884,16 +907,19 @@
     addSheep(pending.breed,pending.star,'pasture');state.breeding.pending=null;state.happiness=Math.min(100,state.happiness+2);render();saveState(false);showToast(breedMeta[pending.breed].name+' ★'+pending.star+' 已加入羊群。');return true;
   }
   function breedPurchasePrice(key){var meta=breedMeta[key];return meta?Math.round(meta.price*(meta.special?1+(Math.max(1,state.breedStars[key]||1)-1)*.35:1)):0;}
-  function buySheep(key) {
-    key = key || 'normal';
-    var meta = breedMeta[key],price=breedPurchasePrice(key);
-    if (!meta || !state.breeds[key] || farmLevel() < meta.level) { showToast('先提升牧场等级并解锁这个品种。'); return false; }
-    if (pastureSheep().length >= capacity()) { showToast('羊圈已经满啦，先升级羊圈扩建。'); return false; }
-    if (state.gold < price) { showToast('购买' + meta.name + '羊仔需要 ¥' + gold(price) + '。'); return false; }
-    state.gold -= price;addSheep(key,meta.special?Math.max(1,state.breedStars[key]||1):1);
-    if(key==='gift')state.workshopUnlocked=true;
-    if(key==='wish')state.contracts.specialUnlocked=true;
-    state.happiness = Math.min(100, state.happiness + 1); render(); saveState(false); showToast(meta.name + '羊仔加入羊群。'+(key==='gift'?'礼盒工坊已永久开启。':key==='wish'?'订单特殊奖励已永久开启。':'')); return true;
+  function buyQuote(key,quantity){
+    var meta=breedMeta[key],qty=Number(quantity),price=breedPurchasePrice(key),free=capacity()-pastureSheep().length;
+    var reason=!meta?'无效品种':!isFinite(qty)||Math.floor(qty)!==qty||qty<1||qty>9999?'数量需为1至9999的整数':!state.breeds[key]||farmLevel()<meta.level?'先解锁品种':free<qty?'空位不足，还需 '+(qty-free)+' 位':state.gold<price*qty?'还差 ¥'+gold(price*qty-state.gold):'';
+    return {ok:!reason,reason:reason,quantity:qty,total:price*qty};
+  }
+  function buySheep(key,quantity) {
+    key=key||'normal';var quote=buyQuote(key,quantity===undefined?1:quantity),meta=breedMeta[key];
+    if(!quote.ok){showToast(quote.reason);return false;}
+    state.gold-=quote.total;
+    for(var i=0;i<quote.quantity;i++)addSheep(key,meta.special?Math.max(1,state.breedStars[key]||1):1);
+    if(key==='gift')state.workshopUnlocked=true;if(key==='wish')state.contracts.specialUnlocked=true;
+    state.happiness=Math.min(100,state.happiness+1);render();saveState(false);
+    showToast(meta.name+'羊仔 ×'+quote.quantity+' 加入羊群 · −¥'+gold(quote.total)+(key==='gift'?' · 礼盒工坊已开启':key==='wish'?' · 订单特殊奖励已开启':''));return true;
   }
   function sellWool() {
     if (state.wool <= 0) { showToast('仓库里还没有可出售的羊毛。'); return; }
@@ -952,7 +978,8 @@
   function renderButcherChoices() {
     var adults=readyAdults().filter(function(s){return !isActiveBreedingParent(s.id);});
     Object.keys(saleSelection).forEach(function(id){if(!adults.some(function(s){return s.id===id;}))delete saleSelection[id];});
-    var saleHTML='<div class="sale-tools"><span>可出栏 '+adults.length+' 只</span><button type="button" data-action="sale-select-all">全选 / 取消</button></div><div class="sale-flock-list">'+adults.map(function(sheep,index){return '<label class="sale-sheep"><input type="checkbox" data-sale-id="'+esc(sheep.id)+'"'+(saleSelection[sheep.id]?' checked':'')+'><img src="'+sheepArtSource(sheep)+'" alt=""><span><strong>'+breedMeta[sheep.breed||'normal'].name+' #'+(index+1)+'</strong><small>'+Math.floor(sheep.age)+' 日龄 · 肉品 '+number(meatYield(sheep),1)+' kg</small></span><b>¥'+gold(liveSheepPrice(sheep))+'</b></label>';}).join('')+'</div><div class="sale-summary"><p id="sale-total"></p><div><button type="button" data-action="sale-live-selected">卖出选中活羊</button><button type="button" data-action="sale-meat-selected">选中羊换肉品</button></div><small>薄荷羊、蜜桃羊离场后，其加成也会减少。</small></div>';
+    var chosen=adults.filter(function(x){return saleSelection[x.id];}),totalCash=0,totalMeat=0;chosen.forEach(function(x){totalCash+=liveSheepPrice(x);totalMeat+=meatYield(x);});var quote='已选 '+chosen.length+' 只 · 卖活羊 ¥'+gold(totalCash)+' / 换羊肉 '+number(totalMeat,1)+' kg';
+    var saleHTML='<div class="sale-tools"><span>可出栏 '+adults.length+' 只</span><button type="button" data-action="sale-select-all">全选 / 取消</button></div><p class="sale-selection-quote" id="sale-selection-quote">'+quote+'</p><div class="sale-flock-list">'+adults.map(function(sheep,index){return '<label class="sale-sheep"><input type="checkbox" data-sale-id="'+esc(sheep.id)+'"'+(saleSelection[sheep.id]?' checked':'')+'><img src="'+sheepArtSource(sheep)+'" alt=""><span><strong>'+breedMeta[sheep.breed||'normal'].name+' #'+(index+1)+'</strong><small>'+Math.floor(sheep.age)+' 日龄 · 肉品 '+number(meatYield(sheep),1)+' kg</small></span><b>¥'+gold(liveSheepPrice(sheep))+'</b></label>';}).join('')+'</div><div class="sale-summary"><p id="sale-total">'+quote+'</p><div><button type="button" data-action="sale-live-selected" '+(chosen.length?'':'disabled')+'>卖出 · ¥'+gold(totalCash)+'</button><button type="button" data-action="sale-meat-selected" '+(chosen.length?'':'disabled')+'>换肉 · '+number(totalMeat,1)+' kg</button></div><small>薄荷羊、蜜桃羊离场后，其加成也会减少。</small></div>';
     listHTML(document.getElementById('modal-body'),saleHTML);
     renderSaleSummary();
   }
@@ -960,8 +987,9 @@
   function renderSaleSummary() {
     var selected=readyAdults().filter(function(s){return !!saleSelection[s.id];}),cash=0,kg=0;
     selected.forEach(function(s){cash+=liveSheepPrice(s);kg+=meatYield(s);});
+    setText('sale-selection-quote','已选 '+selected.length+' 只 · 卖活羊 ¥'+gold(cash)+' / 换羊肉 '+number(kg,1)+' kg');
     setText('sale-total','已选 '+selected.length+' 只 · 活羊 ¥'+gold(cash)+' / 肉品 '+number(kg,1)+' kg');
-    ['live','meat'].forEach(function(mode){var button=document.querySelector('[data-action="sale-'+mode+'-selected"]');if(button)button.disabled=!selected.length;});
+    ['live','meat'].forEach(function(mode){var button=document.querySelector('[data-action="sale-'+mode+'-selected"]');if(button){button.disabled=!selected.length;button.textContent=mode==='live'?'卖出 · ¥'+gold(cash):'换肉 · '+number(kg,1)+' kg';}});
     return {count:selected.length,cash:cash,meat:kg};
   }
   function selectAllSaleSheep() {
@@ -986,7 +1014,7 @@
   }
   function upgrade(key) {
     var meta = upgradeMeta[key]; if (!meta) return;
-    if (!state.upgrades[key] && farmLevel() < featureLevel(key)) { showToast(meta.name + '需要牧场 LV' + featureLevel(key) + ' 后开放。'); return; }
+    if ((key==='worker'&&farmLevel()<workerUnlockAt(state.upgrades.worker+1))||(!state.upgrades[key] && farmLevel() < featureLevel(key))) { showToast(meta.name + '需要牧场 LV' + (key==='worker'?workerUnlockAt(state.upgrades.worker+1):featureLevel(key)) + ' 后开放。'); return; }
     var level = state.upgrades[key]; if (level >= meta.max) return;
     if (meta.requires && !state.upgrades[meta.requires]) { showToast('先雇佣一位牧场工。'); return; }
     if (meta.unlockAt && farmLevel() < meta.unlockAt) { showToast('先把牧场升到 LV' + meta.unlockAt + '，再解锁礼盒车间。'); return; }
@@ -1072,66 +1100,65 @@
     animateWorker(now, size);
     if (grassField) grassField.refresh();
   }
+  function normalizeWorker(saved,index){
+    var data=saved||{},modes=['idle','walking','picking','carrying','unloading'];
+    return {x:Math.max(5,Math.min(95,isFinite(data.x)?Number(data.x):50+index*4)),y:Math.max(10,Math.min(90,isFinite(data.y)?Number(data.y):88)),mode:modes.indexOf(data.mode)>=0?data.mode:'idle',targetId:typeof data.targetId==='string'?data.targetId:'',carry:Math.max(0,Number(data.carry)||0),count:Math.max(0,Math.floor(Number(data.count)||0)),direction:data.direction<0?-1:1,until:Math.max(0,Number(data.until)||0)};
+  }
+  function workerTeam(){
+    var count=Math.max(0,Math.min(3,Math.floor(state.upgrades.worker||0))),team=[];
+    if(!Array.isArray(state.extraWorkers))state.extraWorkers=[];
+    for(var i=0;i<count;i++){if(i===0)team.push(state.worker);else{if(!state.extraWorkers[i-1])state.extraWorkers[i-1]=normalizeWorker(null,i);team.push(state.extraWorkers[i-1]);}}
+    return team;
+  }
   function renderWorker() {
-    var depot = document.getElementById('worker-depot'); depot.hidden = !state.upgrades.worker;
-    var field = document.getElementById('sheep-field'), worker = document.getElementById('farm-worker');
-    if (!state.upgrades.worker) { if (worker) worker.remove(); return; }
-    if (!worker) { worker = document.createElement('div'); worker.id = 'farm-worker'; worker.innerHTML = '<span class="worker-sprite" aria-hidden="true"></span><span class="worker-cargo" aria-hidden="true"></span>'; field.appendChild(worker); }
-    var w = state.worker, moving = w.mode === 'walking' || w.mode === 'carrying';
-    worker.className = 'farm-worker ' + w.mode + (w.count ? ' loaded' : '') + (w.direction < 0 ? ' facing-left' : '');
-    worker.style.left = w.x.toFixed(2) + '%'; worker.style.top = w.y.toFixed(2) + '%'; worker.style.zIndex = Math.round(w.y * field.getBoundingClientRect().height / 100 + 7);
-    worker.style.setProperty('--flip', w.direction);
-    var frame = w.mode === 'picking' ? 3 : w.mode === 'unloading' ? 4 : moving ? 1 + Math.floor(Date.now() / 180) % 2 : 0;
-    worker.querySelector('.worker-sprite').style.backgroundPosition = (-frame * 36) + 'px 0';
-    var labels = { idle: '等候羊毛', walking: '前往拾取', picking: '弯腰拾取', carrying: '搬回收纳棚', unloading: '卸下羊毛' };
-    worker.setAttribute('aria-label', '牧场雇工 · ' + labels[w.mode]);
-    setText('staff-copy', labels[w.mode]); setText('staff-load', w.count + ' / ' + workerCapacity());
+    var team=workerTeam(),depot=document.getElementById('worker-depot'),field=document.getElementById('sheep-field');depot.hidden=!team.length;
+    var labels={idle:'等候羊毛',walking:'前往拾取',picking:'弯腰拾取',carrying:'搬回收纳棚',unloading:'卸下羊毛'},load=0;
+    for(var i=0;i<3;i++){
+      var id=i?'farm-worker-'+(i+1):'farm-worker',node=document.getElementById(id),w=team[i];
+      if(!w){if(node)node.remove();continue;}
+      if(!node){node=document.createElement('div');node.id=id;node.innerHTML='<span class="worker-sprite" aria-hidden="true"></span><span class="worker-cargo" aria-hidden="true"></span>';field.appendChild(node);}
+      var moving=w.mode==='walking'||w.mode==='carrying';
+      node.className='farm-worker '+w.mode+(w.count?' loaded':'')+(w.direction<0?' facing-left':'');node.setAttribute('data-worker-index',String(i));
+      node.style.left=w.x.toFixed(2)+'%';node.style.top=w.y.toFixed(2)+'%';node.style.zIndex=Math.round(w.y*field.getBoundingClientRect().height/100+7);node.style.setProperty('--flip',w.direction);
+      var frame=w.mode==='picking'?3:w.mode==='unloading'?4:moving?1+Math.floor(Date.now()/180)%2:0;
+      node.querySelector('.worker-sprite').style.backgroundPosition=(-frame*36)+'px 0';node.setAttribute('aria-label','雇工'+(i+1)+' · '+labels[w.mode]);load+=w.count;
+    }
+    setText('staff-copy',team.length+'名雇工 · '+team.filter(function(w){return w.mode!=='idle';}).length+'人工作中');setText('staff-load',load+' / '+team.length*workerCapacity());
   }
-  function nearestWool(worker) {
-    return state.woolDrops.slice().sort(function (a, b) {
-      var size = fieldSize();
-      function distance(d) { return Math.pow((d.x - worker.x) * size.width, 2) + Math.pow((d.y - worker.y) * size.height, 2); }
-      return distance(a) - distance(b);
-    })[0];
+  function reservedWool(id,worker,team){return team.some(function(other){return other!==worker&&(other.mode==='walking'||other.mode==='picking')&&other.targetId===id;});}
+  function nearestWool(worker,team) {
+    var size=fieldSize();return state.woolDrops.filter(function(drop){return !reservedWool(drop.id,worker,team||workerTeam());}).sort(function(a,b){function distance(d){return Math.pow((d.x-worker.x)*size.width,2)+Math.pow((d.y-worker.y)*size.height,2);}return distance(a)-distance(b);})[0];
   }
-  function workerCapacity(level) { return (2 + (level === undefined ? state.upgrades.basket : level)) * 2+abilities().workerCarry; }
-  function animateWorker(now, size) {
-    if (!state.upgrades.worker) return;
-    var w = state.worker, target = state.woolDrops.filter(function (drop) { return drop.id === w.targetId; })[0];
-    if (w.mode === 'picking') {
-      if (now < w.until) { renderWorker(); return; }
-      if (target) {
-        var nearby = state.woolDrops.filter(function (drop) {
-          var dx=(drop.x-w.x)*size.width/100,dy=(drop.y-w.y)*size.height/100;
-          return drop.id!==target.id && dx*dx+dy*dy<=Math.pow(40+abilities().pickupRange,2);
-        });
-        var picked=[target].concat(nearby).slice(0,Math.min(2,workerCapacity()-w.count));
-        picked.forEach(function(drop){w.carry+=drop.amount;w.count+=1;});
-        state.woolDrops=state.woolDrops.filter(function(drop){return !picked.some(function(item){return item.id===drop.id;});});
-        renderDrops();
+  function workerCapacity(level) { return (2+(level===undefined?state.upgrades.basket:level))*2+Math.floor(abilities().workerCarry); }
+  function animateOneWorker(w,index,team,now,size){
+    var target=state.woolDrops.filter(function(drop){return drop.id===w.targetId;})[0];
+    if(w.mode==='picking'){
+      if(now<w.until)return;
+      if(target){
+        var nearby=state.woolDrops.filter(function(drop){var dx=(drop.x-w.x)*size.width/100,dy=(drop.y-w.y)*size.height/100;return drop.id!==target.id&&!reservedWool(drop.id,w,team)&&dx*dx+dy*dy<=Math.pow(40+abilities().pickupRange,2);});
+        var picked=[target].concat(nearby).slice(0,Math.min(2,Math.max(0,workerCapacity()-w.count)));
+        picked.forEach(function(drop){w.carry+=drop.amount;w.count+=1;});state.woolDrops=state.woolDrops.filter(function(drop){return !picked.some(function(item){return item.id===drop.id;});});renderDrops();
       }
-      w.targetId = ''; w.mode = 'idle';
+      w.targetId='';w.mode='idle';
     }
-    if (w.mode === 'unloading') {
-      if (now < w.until) { renderWorker(); return; }
-      state.wool += w.carry; var collected = w.carry; w.carry = 0; w.count = 0; w.mode = 'idle';
-      if(collected>0)advanceTutorial(2);
-      saveState(false); showToast('雇工入库 ' + number(collected, 1) + ' kg 羊毛。');
+    if(w.mode==='unloading'){
+      if(now<w.until)return;
+      var collected=w.carry;state.wool+=collected;w.carry=0;w.count=0;w.mode='idle';if(collected>0){advanceTutorial(2);saveState(false);}
     }
-    if (w.mode === 'idle' || (w.mode === 'walking' && !target)) {
-      target = nearestWool(w);
-      if (w.count && (!target || w.count >= workerCapacity())) { w.mode = 'carrying'; w.targetId = ''; }
-      else if (target) { w.mode = 'walking'; w.targetId = target.id; }
-      else { w.mode = w.carry ? 'carrying' : 'idle'; w.targetId = ''; }
+    if(w.mode==='idle'||(w.mode==='walking'&&!target)){
+      target=nearestWool(w,team);
+      if(w.count&&(!target||w.count>=workerCapacity())){w.mode='carrying';w.targetId='';}
+      else if(target){w.mode='walking';w.targetId=target.id;}
+      else{w.mode=w.carry?'carrying':'idle';w.targetId='';}
     }
-    if (w.mode === 'walking' || w.mode === 'carrying') {
-      var tx = w.mode === 'carrying' ? 50 : target.x, ty = w.mode === 'carrying' ? 88 : target.y;
-      var dx = (tx - w.x) * size.width / 100, dy = (ty - w.y) * size.height / 100, dist = Math.sqrt(dx * dx + dy * dy), step = 6.72 * 1.3 * 2 * (1 + state.upgrades.boots * .25)*(1+abilities().workerSpeed);
-      if (dist <= step) { w.x = tx; w.y = ty; w.mode = w.mode === 'carrying' ? 'unloading' : 'picking'; w.until = now + 780; }
-      else { w.x += dx / dist * step / size.width * 100; w.y += dy / dist * step / size.height * 100; if (Math.abs(dx) > .1) w.direction = dx < 0 ? -1 : 1; }
+    if(w.mode==='walking'||w.mode==='carrying'){
+      var tx=w.mode==='carrying'?(index===0?50:index===1?42:58):target.x,ty=w.mode==='carrying'?88:target.y;
+      var dx=(tx-w.x)*size.width/100,dy=(ty-w.y)*size.height/100,dist=Math.sqrt(dx*dx+dy*dy),step=6.72*1.3*2*(1+state.upgrades.boots*.25)*(1+abilities().workerSpeed);
+      if(dist<=step){w.x=tx;w.y=ty;w.mode=w.mode==='carrying'?'unloading':'picking';w.until=now+780;}
+      else{w.x+=dx/dist*step/size.width*100;w.y+=dy/dist*step/size.height*100;if(Math.abs(dx)>.1)w.direction=dx<0?-1:1;}
     }
-    renderWorker();
   }
+  function animateWorker(now,size){var team=workerTeam();team.forEach(function(w,i){animateOneWorker(w,i,team,now,size);});renderWorker();}
   function tick() {
     if ((platformStorage && !storageHydrated) || cloudBusy || onboardingOpen) return;
     state.cycle += 1; state.dayPhase = (Number(state.dayPhase) + 1) % 15; if (state.dayPhase === 0) state.day += 1;
@@ -1170,6 +1197,7 @@
       var panel=document.querySelector('[data-panel-view="'+panelName+'"]');
       if(panel&&panel.scrollIntoView)panel.scrollIntoView({block:'start',inline:'nearest'});return;
     }
+    var quantityButton=event.target.closest?event.target.closest('[data-buy-count]'):null;if(quantityButton){nurseryQuantity=Number(quantityButton.getAttribute('data-buy-count'));var quantityInput=document.getElementById('nursery-quantity');if(quantityInput)quantityInput.value=nurseryQuantity;renderBreeds();return;}
     var actionButton = event.target.closest ? event.target.closest('[data-action]') : null;
     var upgradeButton = event.target.closest ? event.target.closest('[data-upgrade]') : null;
     var butcherButton = event.target.closest ? event.target.closest('[data-butcher-id]') : null;
@@ -1187,8 +1215,8 @@
     if (actionButton && actionButton.getAttribute('data-action') === 'close-modal') { closeModal(); return; }
     if (actionButton && actionButton.getAttribute('data-action') === 'start-tutorial') {closeModal();pointTutorial();return;}
     if (actionButton && actionButton.getAttribute('data-action') === 'skip-tutorial') {finishTutorial();return;}
-    var flockMove=event.target.closest?event.target.closest('[data-flock-move]'):null;
-    if ((actionButton || upgradeButton || butcherButton || dropButton || breedButton || unlockButton || liveButton || contractButton || feedButton || flockMove) && ((platformStorage && !storageHydrated) || cloudBusy)) {
+    var flockMove=event.target.closest?event.target.closest('[data-flock-move]'):null;var breederAdd=event.target.closest?event.target.closest('[data-breeder-add]'):null;
+    if ((actionButton || upgradeButton || butcherButton || dropButton || breedButton || unlockButton || liveButton || contractButton || feedButton || flockMove || breederAdd) && ((platformStorage && !storageHydrated) || cloudBusy)) {
       if (actionButton && actionButton.getAttribute('data-action') === 'save' && !cloudBusy) hydratePlatformState();
       showToast('正在读取存档，请稍候再操作。'); return;
     }
@@ -1207,17 +1235,19 @@
       else if (action === 'sale-select-all') selectAllSaleSheep();
       else if (action === 'sale-live-selected') sellSelectedSheep('live');
       else if (action === 'sale-meat-selected') sellSelectedSheep('meat');
+      else if(action==='breeder-transfer')openBreederTransfer();
       else if (action === 'start-breeding') startBreeding(breedingSelection.parentA,breedingSelection.parentB,breedingSelection.breed);
       else if (action === 'claim-bred') claimBredSheep();
     }
     if (upgradeButton && !upgradeButton.disabled) upgrade(upgradeButton.getAttribute('data-upgrade'));
     if (butcherButton) butcher(butcherButton.getAttribute('data-butcher-id'));
     if (dropButton) pickWool(dropButton.getAttribute('data-drop-id'));
-    if (breedButton && !breedButton.disabled) buySheep(breedButton.getAttribute('data-buy-breed'));
+    if (breedButton && !breedButton.disabled) buySheep(breedButton.getAttribute('data-buy-breed'),nurseryQuantity);
     if (unlockButton && !unlockButton.disabled) unlockBreed(unlockButton.getAttribute('data-unlock-breed'));
     if (liveButton) sellLiveSheep(liveButton.getAttribute('data-live-sale-id'));
     if (contractButton && !contractButton.disabled) deliverTradeOrder(contractButton.getAttribute('data-contract-id'));
     if (feedButton && !feedButton.disabled) buySpecialFeed(feedButton.getAttribute('data-feed-kind'));
+    if(breederAdd&&!breederAdd.disabled){var entering=find(breederAdd.getAttribute('data-breeder-add'));if(entering&&entering.area!=='breeding')moveSheepArea(entering.id);}
     if (flockMove) moveSheepArea(flockMove.getAttribute('data-flock-move'));
     var groupButton = event.target.closest ? event.target.closest('[data-upgrade-group]') : null;
     if (groupButton) {
@@ -1233,7 +1263,7 @@
     if (recipeButton) chooseRecipe(recipeButton.getAttribute('data-recipe'));
   });
   document.getElementById('modal').addEventListener('click', function (event) { if (event.target === this) closeModal(); });
-  document.addEventListener('change',function(event){var input=event.target;if(input&&input.getAttribute){if(input.getAttribute('data-sale-id'))selectSaleSheep(input.getAttribute('data-sale-id'),input.checked);var parent=input.getAttribute('data-breeder-parent');if(parent){breedingSelection[parent==='a'?'parentA':'parentB']=input.value;breedingSelection.breed='';renderBreedingYard();}if(input.hasAttribute&&input.hasAttribute('data-breeding-target')){breedingSelection.breed=input.value;renderBreedingYard();}}});
+  document.addEventListener('change',function(event){var input=event.target;if(input&&input.id==='nursery-quantity'){nurseryQuantity=Math.max(1,Math.min(9999,Math.floor(Number(input.value)||1)));input.value=nurseryQuantity;renderBreeds();return;}if(input&&input.getAttribute){if(input.getAttribute('data-sale-id'))selectSaleSheep(input.getAttribute('data-sale-id'),input.checked);var parent=input.getAttribute('data-breeder-parent');if(parent){breedingSelection[parent==='a'?'parentA':'parentB']=input.value;breedingSelection.breed='';renderBreedingYard();}if(input.hasAttribute&&input.hasAttribute('data-breeding-target')){breedingSelection.breed=input.value;renderBreedingYard();}}});
   document.addEventListener('keydown',function (event) {
     var modal = document.getElementById('modal'); if (modal.hidden) return;
     if (event.key === 'Escape') { event.preventDefault(); closeModal(); return; }

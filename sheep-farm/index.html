@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#e9e5da">
   <title>牧云羊场 · 轻经营模拟器</title>
-  <link rel="stylesheet" href="./assets/style.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/workshop.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/pixel.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/layout.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/farm-items.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/controls.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/progression.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/field-ui.css?v=20261130-talents-14">
-  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261130-talents-14">
-  <script src="./assets/viewport-layout.js?v=20261130-talents-14"></script>
+  <link rel="stylesheet" href="./assets/style.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/workshop.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/pixel.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/layout.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/farm-items.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/controls.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/progression.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/field-ui.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261130-seasons-15">
+  <link rel="stylesheet" href="./assets/season-workshop.css?v=20261130-seasons-15">
+  <script src="./assets/viewport-layout.js?v=20261130-seasons-15"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -59,7 +60,7 @@
           <div class="pasture-scene" id="pasture-scene">
             <div class="night-sky" aria-hidden="true"><span class="night-moon"></span><span class="night-stars"></span></div>
             <canvas class="pixel-ambience" id="pixel-ambience" aria-hidden="true"></canvas>
-            <div class="sun-glow"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+            <div class="season-flora" aria-hidden="true"></div><div class="sun-glow"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
             <div class="hill hill-back"></div><div class="hill hill-front"></div>
             <div class="fence fence-top"></div><div class="fence fence-bottom"></div>
             <div class="side-fence side-fence-left"></div><div class="side-fence side-fence-right"></div>
@@ -92,6 +93,7 @@
             <button type="button" class="control-tab" data-panel-tab="order"><span class="px-icon icon-order" aria-hidden="true"></span>订单</button>
             <button type="button" class="control-tab" data-panel-tab="flock"><span class="px-icon icon-sheep" aria-hidden="true"></span>羊群</button>
             <button type="button" class="control-tab" data-panel-tab="breeding"><span class="px-icon icon-clover" aria-hidden="true"></span>育种</button>
+            <button type="button" class="control-tab" data-panel-tab="workshop" hidden><span class="px-icon icon-barn" aria-hidden="true"></span>工坊</button>
             <button type="button" class="control-tab" data-panel-tab="ledger"><span class="px-icon icon-save" aria-hidden="true"></span>账本</button>
           </nav>
           <section class="side-view active" data-panel-view="market">
@@ -115,17 +117,21 @@
             <div class="locked-panel" id="order-locked"><span>▣</span><strong>山谷收购站</strong><p>牧场升到 LV3 后开放原料订单。</p></div>
             <section class="trade-card" id="order-content" hidden>
               <header class="panel-header compact"><div><h3>山谷收购站</h3></div><span class="market-up">随时交付</span></header>
-              <div class="customer-desk"><div><strong>客户满意度</strong><b id="customer-score">0/100</b></div><div class="customer-track"><i id="customer-fill"></i></div><p>产毛 <b id="customer-yield">+0.0%</b> · 长毛速度 <b id="customer-growth">+0.00%</b></p><small>每单 +1 · 产毛最多 +10%，速度最多 +5%</small></div>
+              <div class="customer-desk"><div><strong>客户满意度</strong><span id="customer-title">新客</span><b id="customer-score">0/100</b></div><div class="customer-track"><i id="customer-fill"></i></div><p>产毛 <b id="customer-yield">+0.0%</b> · 长毛速度 <b id="customer-growth">+0.00%</b> · 订单 <b id="customer-order">+0%</b></p><small>每单 +1，稀有单 +2 · 上限：产毛 +20% / 长毛 +10% / 订单 +5%</small></div>
               <div id="contract-list" class="contract-list"></div>
               <div class="pending-rainbow" id="pending-rainbow" hidden><img src="./assets/sheep/young-rainbow-wool-idle.png" alt="彩虹羊仔"><span id="pending-rainbow-copy">奖励羊仔已保留</span><button type="button" data-action="claim-rainbow">领取</button></div>
               <p class="trade-count">已完成 <span id="trade-count">0</span> 笔 · 交付仅刷新该张订单</p>
             </section>
+
+          </section>
+
+          <section class="side-view workshop-view" data-panel-view="workshop">
             <section class="panel-card workshop-card" id="late-workshop" hidden>
             <div class="workshop-locked" id="workshop-locked"><span class="lock-pixel">▣</span><h3>礼盒工坊</h3><p>把羊毛和羊肉加工成高价礼盒。</p><small>购入绒糖羊后永久开启</small></div>
             <div class="workshop-unlocked" id="workshop-unlocked" hidden>
               <header class="panel-header compact"><div><h3>礼盒工坊</h3><p class="workshop-subtitle">选配方 → 打包 → 出售或交付</p></div><span class="workshop-state" id="workshop-state">待机</span></header>
-              <div class="workshop-landscape" id="workshop-landscape" aria-hidden="true"><img src="./assets/gift-workshop.png" width="480" height="168" alt=""></div>
-              <div class="recipe-tabs" role="tablist" aria-label="礼盒配方"><button type="button" class="recipe-tab active" data-recipe="wool" role="tab"><span class="gift-symbol gift-wool" aria-hidden="true"></span><strong>羊毛礼盒</strong><small>2 kg → ¥220</small></button><button type="button" class="recipe-tab" data-recipe="meat" role="tab"><span class="gift-symbol gift-meat" aria-hidden="true"></span><strong>鲜肉礼盒</strong><small>2.5 kg → ¥380</small></button></div>
+              <div class="workshop-landscape" id="workshop-landscape" aria-hidden="true"><img src="./assets/workshop-art.webp" width="1400" height="478" alt="木作礼盒工坊，羊毛与肉品送入包装机"></div>
+              <div class="recipe-tabs" role="tablist" aria-label="礼盒配方"><button type="button" class="recipe-tab active" data-recipe="wool" role="tab"><img src="./assets/gift-wool.webp" width="80" height="66" alt=""><strong>羊毛礼盒</strong><small>2 kg → ¥220</small></button><button type="button" class="recipe-tab" data-recipe="meat" role="tab"><img src="./assets/gift-meat.webp" width="80" height="66" alt=""><strong>鲜肉礼盒</strong><small>2.5 kg → ¥380</small></button></div>
               <div class="workshop-receipt"><div><span>每盒用料</span><strong id="workshop-input">2.00 kg</strong></div><div><span>每盒售价</span><strong id="workshop-value">¥220</strong></div><div><span>比原料多赚</span><strong id="workshop-profit">+¥108</strong></div></div>
               <div class="workshop-progress"><div><span id="workshop-status">选好礼盒，开始打包</span><b id="workshop-progress-label">0%</b></div><div class="progress-track"><span id="workshop-progress"></span></div></div>
               <div class="workshop-actions"><button type="button" class="start-workshop" data-action="start-workshop">开始打包</button><button type="button" class="deliver-boxes" data-action="sell-boxes">出售成品 <span id="box-stock">0</span></button></div>
@@ -134,7 +140,6 @@
             </div>
             </section>
           </section>
-
           <section class="side-view" data-panel-view="upgrade">
             <section class="panel-card upgrade-card">
             <header class="panel-header compact"><div><h3>牧场升级</h3></div><span class="level-badge">LV <span id="farm-level">1</span></span></header>
@@ -148,11 +153,11 @@
           </section>
 
           <section class="side-view ledger-view" data-panel-view="ledger">
-            <header class="panel-header compact"><div><h3>退休账本</h3></div><span class="small-muted">一千万退休计划</span></header>
+            <header class="panel-header compact"><div><h3>退休账本</h3></div><span class="small-muted">五千万退休计划</span></header>
       <section class="inheritance-intro" aria-label="羊场故事与退休目标">
         <span class="origin-mark" aria-hidden="true">乡</span>
-        <div class="origin-copy"><strong>回乡接手家里的养羊场</strong><p>养羊、做生意、升级牧场。亲手存下 1000 万元，就能安心退休。</p></div>
-        <div class="retirement-progress"><div class="retirement-total"><span>退休积蓄</span><strong id="retirement-income">¥0</strong></div><div class="retirement-meter" role="progressbar" aria-label="退休目标进度" aria-valuemin="0" aria-valuemax="10000000" aria-valuenow="0"><span id="retirement-fill"></span></div><div class="retirement-meta"><span>目标 ¥10,000,000</span><button id="retire-action" type="button" data-action="retire" hidden>收下退休生活</button><span id="retirement-percent">0%</span></div></div>
+        <div class="origin-copy"><strong>回乡接手家里的养羊场</strong><p>养羊、做生意、升级牧场。亲手存下 5000 万元，就能安心退休。</p></div>
+        <div class="retirement-progress"><div class="retirement-total"><span>退休积蓄</span><strong id="retirement-income">¥0</strong></div><div class="retirement-meter" role="progressbar" aria-label="退休目标进度" aria-valuemin="0" aria-valuemax="50000000" aria-valuenow="0"><span id="retirement-fill"></span></div><div class="retirement-meta"><span>目标 ¥50,000,000</span><button id="retire-action" type="button" data-action="retire" hidden>收下退休生活</button><span id="retirement-percent">0%</span></div></div>
       </section>
       <section class="savings-desk" aria-label="退休金存钱罐">
         <span class="savings-jar" aria-hidden="true">¥</span><div class="savings-copy"><strong>退休金存钱罐</strong><small id="deposit-available">钱包可用 ¥300</small></div>
@@ -194,19 +199,19 @@
       <div class="save-line"><span><span id="save-status">本机存档</span> · <span id="last-save">尚未保存</span> · <span id="autosave-label">自动存档已开启</span></span><button type="button" class="cloud-save-button" data-action="cloud-save" id="cloud-save-button" hidden><span class="px-icon icon-save" aria-hidden="true"></span>同步云存档</button><span id="tip-text">羊群会自己寻找干草和水槽。</span></div>
     </main>
 
-    <footer class="footer-note"><span>预览版 · v14 · 特殊能力与育种</span><span>点击槽位补给 · 点击落地羊毛拾取</span></footer>
+    <footer class="footer-note"><span>预览版 · v15 · 四季牧场与星级能力</span><span>点击槽位补给 · 点击落地羊毛拾取</span></footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modal" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><p class="eyebrow" id="modal-kicker">出栏管理</p><h2 id="modal-title">选择成年羊</h2></div><button class="modal-close" type="button" data-action="close-modal" aria-label="关闭窗口" title="关闭窗口">×</button></header><div class="modal-scroll" id="modal-scroll"><p id="modal-copy">成年后可出栏，获得稳定的羊肉收入。</p><div id="modal-body"></div></div></section></div>
 
-  <script defer src="./assets/cloud-save.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/pixel-ambience.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/interactive-grass.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/farm-orders.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/farm-breeding.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/sheep-frames.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/farm-help.js?v=20261130-talents-14"></script>
-  <script defer src="./assets/app.js?v=20261130-talents-14"></script>
+  <script defer src="./assets/cloud-save.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/seasons.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/interactive-grass.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/farm-orders.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/farm-breeding.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/sheep-frames.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/farm-help.js?v=20261130-seasons-15"></script>
+  <script defer src="./assets/app.js?v=20261130-seasons-15"></script>
 </body>
 </html>
