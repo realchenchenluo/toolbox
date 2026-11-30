@@ -41,3 +41,4 @@
 - 育种新增24种，配方依赖顺序与星级、成本在 assets/farm-breeding.js。亲羊锁定期间不得转栏、出售或重复扣费；领取需普通羊圈空位，满圈保留。星级最高5，羊毛/羊肉每星+12%至+48%，商店高星价每星+35%，新物种不得叠加全场光环。
 - 新物种图像经 sheep-frames.js 对完整32px帧羊毛区调色；不得生成缺失物种路径，portrait用idle-0解析，兜底仍为完整normal羊。新增图鉴按需加载，列表用listHTML保护按压。每季30天，春成长/夏长毛/秋原料价分别+6%，冬无惩罚。
 - v13执行 node tests/breeding-rules.cjs 及现有存档、经济、操作、羊帧和布局检查；浏览器84项含育种配方、分流、购买与图鉴，测试页不进入产物。用户敲定前只交付在线入口，不主动交付正式ZIP。
+- 用户要求富资源测试存档，独立入口在 preview/。只在该页加载 preview/save.js，1亿金币/LV8/满设施；正式入口、账号、云端和经济规则不改。测试键为 muyun-sheep-preview-v13-*，切档先留 next 动作，重进读档时执行，避免离开时自动存档覆盖测试档切换。生成器 tools/prepare-preview.py；测试 node tests/preview-save.cjs。preview/ 不进入上传ZIP。

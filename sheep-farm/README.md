@@ -54,6 +54,12 @@ Python 素材检查与绘制脚本需要 Pillow。羊动作包含 24 套年龄/�
 
 GitHub `main` 保存源码；`gh-pages` 的 `/sheep-farm/` 保存在线试玩静态文件。
 
+## 独立测试存档
+
+[打开测试档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?v=20261130-preview-1)。默认 LV8、1 亿金币、满级设施和六只成年种羊，育种新品种尚未发现，可直接选择配方。右下角可切换全 24 品种五星档、快速完成当前育种、补足物资或重置测试进度。
+
+测试页面与正式页面共用游戏代码，测试存储适配器只出现在 `preview/index.html`，使用独立 `muyun-sheep-preview-v13-*` 浏览器键，且不接入平台或云存档。正式入口不加载它。`python tools/prepare-preview.py` 可按最新入口重新生成页面，整个 preview 目录均不进入小红书运行包。运行 `node tests/preview-save.cjs` 验证隔离与切档。
+
 ## 当前经营规则
 
 - 首次进入有四步说明与四步实操指引，老存档不强制重看。手机端主内容统一滚动。
