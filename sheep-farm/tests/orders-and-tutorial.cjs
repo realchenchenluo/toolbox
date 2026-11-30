@@ -29,7 +29,7 @@ async function run(){
   ng.state.level=6;ng.unlockBreed('wish');assert.equal(ng.state.contracts.specialUnlocked,false);ng.buySheep('wish');assert.equal(ng.state.contracts.specialUnlocked,true);assert.equal(ng.unlockBreed('rainbow'),false);
 
   // Six breeds have complete assets; their own effects never require a missing sprite.
-  for(const breed of Object.keys(ng.breedMeta))for(const stage of ['young','adult'])for(const fur of ['wool','shorn'])for(const pose of ['idle','walk','sit','eat','drink','lie','sleep']){
+  for(const breed of Object.keys(ng.breedMeta).filter(key=>!ng.breedMeta[key].special))for(const stage of ['young','adult'])for(const fur of ['wool','shorn'])for(const pose of ['idle','walk','sit','eat','drink','lie','sleep']){
     assert.ok(fs.existsSync(path.join(__dirname,'../assets/sheep',stage+'-'+breed+'-'+fur+'-'+pose+'-0.png')));
   }
 
@@ -77,10 +77,10 @@ async function run(){
   // Rainbow juveniles take twice as long as ordinary sheep; feeds are paid, timed and non-stacking.
   const feeding=boot(),ff=feeding.game,ffstate=ff.state;ffstate.level=3;ffstate.gold=100000;
   ffstate.sheep[0].breed='normal';ffstate.sheep[1].breed='rainbow';ffstate.sheep[0].age=ffstate.sheep[1].age=0;
-  ff.tick();assert.equal(ffstate.sheep[0].age,.9);assert.equal(ffstate.sheep[1].age,.45);
+  ff.tick();assert.equal(ffstate.sheep[0].age,.9*ff.seasonInfo().growth);assert.equal(ffstate.sheep[1].age,.45*ff.seasonInfo().growth);
   ffstate.sheep.forEach(x=>x.wool=0);const beforeFeed=ffstate.gold;
   assert.equal(ff.buySpecialFeed('wool'),true);assert.equal(ffstate.gold,beforeFeed-500);assert.equal(ff.buySpecialFeed('wool'),false);assert.equal(ffstate.gold,beforeFeed-500);
-  assert.equal(ff.buySpecialFeed('growth'),true);assert.equal(ffstate.gold,beforeFeed-1300);const ageBefore=ffstate.sheep[0].age;ff.tick();assert.ok(Math.abs(ffstate.sheep[0].wool-8.4*1.2)<1e-9);assert.ok(Math.abs(ffstate.sheep[0].age-ageBefore-.9*1.3)<1e-9);
+  assert.equal(ff.buySpecialFeed('growth'),true);assert.equal(ffstate.gold,beforeFeed-1300);const ageBefore=ffstate.sheep[0].age;ff.tick();assert.ok(Math.abs(ffstate.sheep[0].wool-8.4*1.2)<1e-9);assert.ok(Math.abs(ffstate.sheep[0].age-ageBefore-.9*1.3*ff.seasonInfo().growth)<1e-9);
   await ff.saveState(false);const fedBack=boot(feeding.saved());assert.equal(fedBack.game.state.feeds.wool,29);assert.equal(fedBack.game.state.feeds.growth,44);
   for(let i=0;i<44;i++)fedBack.game.tick();assert.equal(fedBack.game.state.feeds.wool,0);assert.equal(fedBack.game.state.feeds.growth,0);
   let previous=0;for(let level=2;level<=8;level++){ffstate.level=level;assert.ok(ff.recipeUnitPrice('wool')>previous);previous=ff.recipeUnitPrice('wool');assert.ok(ff.specialFeedPrice('growth')>=800);}

@@ -46,6 +46,20 @@
    assert(s().gold===cash-28000,'7只彩虹羊逐笔正确扣费');
    assert(document.querySelector('#nursery-list .breed-card.breed-rainbow').textContent.includes('品种数量不限'),'商店取消旧数量限制说明');
    s().contracts.pendingRainbow=1;q.render();action('claim-rainbow');assert(s().sheep.filter(function(x){return x.breed==='rainbow';}).length===8,'第8只彩虹奖励可领取');action('close-modal');
+   q.reset(8);s().gold=500000;s().sheep=s().sheep.slice(0,2);s().sheep[1].breed='mint';q.render();
+   click('[data-upgrade-group="flock"]');click('[data-upgrade="breederPen"]');assert(s().upgrades.breederPen===1,'种羊牧栏付费解锁');
+   click('.control-tab[data-panel-tab="flock"]');var parentIds=s().sheep.map(function(x){return x.id;});
+   click('[data-flock-move="'+parentIds[0]+'"]');click('[data-flock-move="'+parentIds[1]+'"]');assert(s().sheep.every(function(x){return x.area==='breeding';}),'两只成年羊分流');
+   assert(!document.querySelector('#breeder-paddock').hidden&&document.querySelectorAll('[data-breeder-id]').length===2,'独立种羊牧栏显示完整羊');
+   click('[data-flock-tab="breeding"]');function choose(selector,value){var el=document.querySelector(selector);el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}
+   choose('#breeder-parent-a',parentIds[0]);choose('#breeder-parent-b',parentIds[1]);choose('#breeding-target','sage');
+   assert(!document.querySelector('[data-action="start-breeding"]').disabled,'选择亲羊与配方后可培育');cash=s().gold;action('start-breeding');
+   assert(s().breeding.active.breed==='sage'&&s().gold<cash,'培育扣费并保存任务');assert(q.moveSheepArea(parentIds[0])===false,'育种中的亲羊禁止转栏');
+   for(var i=0;i<15;i++)q.tick();assert(s().breeding.pending.breed==='sage'&&s().breedStars.sage===2,'培育完成产生二星新品种');
+   action('claim-bred');assert(s().sheep.length===3&&s().sheep[2].star===2,'后代领回普通羊群');
+   click('[data-flock-tab="atlas"]');assert(document.querySelectorAll('.atlas-species').length===24,'24种育种图鉴');assert(document.querySelector('.atlas-species.is-discovered').textContent.includes('青叶羊'),'图鉴区分已发现品种');
+   action('buy');assert(document.querySelector('[data-buy-breed="sage"]'),'培育成功后商店开放购买');count=s().sheep.length;click('[data-buy-breed="sage"]');assert(s().sheep.length===count+1&&s().sheep.at(-1).star===2,'可购买当前星级育种羊');action('close-modal');
+   assert(Array.from(document.images).every(function(im){return !im.complete||im.naturalWidth>0;}),'页面可见羊素材无缺失');
    out.textContent=JSON.stringify({ok:true,count:reports.length,checks:reports});run.textContent='PASS · '+reports.length+' 项';
   }catch(error){out.textContent=JSON.stringify({ok:false,error:error.message,checks:reports});run.textContent='FAIL · '+error.message;}
  });

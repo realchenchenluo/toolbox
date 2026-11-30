@@ -50,7 +50,7 @@
       "LV4": 272,
       "mint": 440,
       "LV5": 560,
-      "peach": 772,
+      "peach": 764,
       "LV6": 1016,
       "LV7": 1600,
       "LV8": 2896,
@@ -82,14 +82,14 @@
         "sheep": 7
       },
       "1200": {
-        "cash": 4669,
-        "earned": 24537,
+        "cash": 4862,
+        "earned": 24730,
         "level": 6,
         "sheep": 8
       }
     },
-    "cash": 70836,
-    "earned": 162314,
+    "cash": 75351,
+    "earned": 166829,
     "spend": {
       "supplies": 10878,
       "levels": 61080,

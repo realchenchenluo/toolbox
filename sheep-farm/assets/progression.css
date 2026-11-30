@@ -13,4 +13,43 @@
 .breed-list { padding:0 12px; }.breed-card { display:flex; align-items:center; margin:0 0 10px; padding:8px 5px; border:2px solid #b3a575; border-left:4px solid #86935f; background:#eee1b5; }.breed-card>img { flex:none; width:56px; height:56px; image-rendering:pixelated; margin-right:5px; }.breed-card>div { flex:1; min-width:0; }.breed-card strong { display:block; color:#3c5538; font-size:13px; }.breed-card small,.breed-card em { display:block; font-size:10px; line-height:1.6; margin-top:3px; color:#81774f; font-style:normal; }.breed-card button { flex:none; margin-left:5px; padding:7px 5px; min-width:67px; font-size:11px; line-height:1.6; }.breed-card.breed-mint { border-left-color:#64a78a; }.breed-card.breed-peach { border-left-color:#d18f89; }.breed-card.breed-rainbow { border-left-color:#a987cc; }
 .flock-bonus { padding:3px 13px 10px; margin:0; font-size:11px; color:#6c8650; }.flock-portrait { width:38px; height:38px; image-rendering:pixelated; }.adult-portrait { width:48px; height:48px; image-rendering:pixelated; }.adult-sale-actions { display:flex; flex-direction:column; margin-left:auto; }.adult-sale-actions button { margin-top:4px; font-size:11px; }.adult-choice { flex-wrap:wrap; }.save-line>span:first-child { flex-wrap:wrap; }
 [hidden] { display:none !important; }
+.farm-season { flex:0 0 auto; margin-left:8px; color:#6f8857; font-size:11px; font-weight:700; white-space:nowrap; }
+.breeding-section,.atlas-section { margin:18px 13px 0; padding-top:13px; border-top:2px solid #d4ddc2; }
+.breeding-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.breeding-heading h4 { margin:2px 0 0; color:#3e6142; font-size:16px; }
+.breeding-summary { display:flex; flex-wrap:wrap; gap:7px 14px; padding:9px 10px; border:1px solid #bacba5; background:#e9efdb; color:#536c47; font-size:12px; font-weight:700; }
+.breeder-roster { display:flex; gap:8px; max-width:100%; overflow-x:auto; padding:9px 0 4px; }
+.breeder-animal { flex:0 0 110px; display:grid; grid-template-columns:38px 1fr; align-items:center; column-gap:5px; min-height:48px; padding:5px; border:1px solid #ccd7bd; background:#f5f7e9; }
+.breeder-animal img { grid-row:span 2; width:38px; height:38px; image-rendering:pixelated; }
+.breeder-animal span { overflow:hidden; color:#405b3f; font-size:11px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+.breeder-animal small { color:#82896c; font-size:9px; }
+.breeder-roster>p,.breeding-locked p,.breeding-note,.breeding-upgrade-hint { color:#7e8567; font-size:12px; line-height:1.65; }
+.breeding-locked { padding:12px; border-left:4px solid #b99b55; background:#f2ebd1; }
+.breeding-locked strong { color:#5b6548; font-size:14px; }
+.breeding-locked p { margin:6px 0 0; }
+.breeding-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:end; padding:10px; border:1px solid #c9d5b8; background:#eef2df; }
+.breeding-form label { display:grid; gap:5px; min-width:0; color:#63734e; font-size:11px; font-weight:700; }
+.breeding-form select { width:100%; min-width:0; min-height:40px; padding:6px; border:1px solid #9daf83; border-radius:2px; background:#fffced; color:#40563d; font:inherit; }
+.breeding-form .pixel-primary,.breeding-result .pixel-primary { min-height:40px; padding:7px 10px; border:2px solid #63794b; background:#bdd18f; color:#354c34; font-weight:800; }
+.breeding-form button:disabled,.breeding-result button:disabled { opacity:.55; }
+.breeding-active,.breeding-result { display:flex; align-items:center; gap:10px; margin-top:9px; padding:10px; border:1px solid #b7c99f; background:#f4f5e5; }
+.breeding-active>div:first-child,.breeding-result>div { display:grid; flex:1; gap:3px; min-width:0; }
+.breeding-active strong,.breeding-result strong { color:#486541; font-size:13px; }
+.breeding-active span,.breeding-active small,.breeding-result small { color:#778268; font-size:11px; line-height:1.5; }
+.breeding-meter { height:7px; overflow:hidden; background:#d9e3ca; }
+.breeding-meter i { display:block; height:100%; background:#76a56c; }
+.breed-star { display:grid; flex:none; width:38px; height:38px; place-items:center; border:2px solid #c29e4b; background:#f6e3a6; color:#795a21; font-size:15px; font-weight:900; }
+.atlas-progress { color:#718551; font-size:11px; white-space:nowrap; }
+.breed-atlas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:420px; overflow:auto; overscroll-behavior:contain; padding:2px 3px 8px; }
+.atlas-species { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:6px; min-width:0; min-height:61px; padding:5px; border:1px solid #cdd7bc; background:#f3f5e6; }
+.atlas-species.is-hidden { background:#e8eddb; }
+.atlas-art { display:grid; width:40px; height:40px; place-items:center; background:#e3e9cf; }
+.atlas-art img { width:38px; height:38px; image-rendering:pixelated; }
+.atlas-copy { display:grid; gap:3px; min-width:0; }
+.atlas-copy strong { overflow:hidden; color:#4a6345; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.atlas-copy small { overflow:hidden; color:#7d846d; font-size:9px; line-height:1.35; text-overflow:ellipsis; }
+.atlas-tier { align-self:start; padding:2px 4px; border:1px solid #bdc99d; color:#718258; font-size:9px; white-space:nowrap; }
+.area-toggle { grid-column:1/-1; justify-self:start; min-height:34px; margin-top:2px; padding:5px 9px; border:1px solid #9eaf83; border-radius:2px; background:#e5edcf; color:#50683f; font-size:11px; font-weight:700; }
+.breeding-lock { grid-column:1/-1; }
 @media(max-width:680px) { .savings-desk { padding:10px; }.savings-copy { flex:1 0 calc(100% - 54px); }.deposit-field { margin:12px 7px 8px 0; flex:1 1 80px; min-width:80px; }.deposit-field input { width:100%; font-size:12px; }.savings-jar { width:29px; height:31px; }.savings-desk button { font-size:12px; padding:9px 8px; }.savings-desk .deposit-all { margin-left:5px; }.savings-hint { font-size:10px; } }
+@media(max-width:680px) { .farm-season { flex-basis:100%; margin:0; text-align:right; font-size:10px; }.breeding-section,.atlas-section { margin-left:9px; margin-right:9px; }.breeding-heading h4 { font-size:15px; }.breeding-summary { gap:5px 9px; font-size:11px; }.breeding-form { grid-template-columns:1fr 1fr; }.breeding-form label:nth-child(3) { grid-column:1/-1; }.breeding-form button { grid-column:1/-1; }.breed-atlas { grid-template-columns:1fr; max-height:360px; }.breeding-result { align-items:flex-start; flex-wrap:wrap; }.breeding-result .pixel-primary { margin-left:auto; } }

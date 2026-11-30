@@ -3,9 +3,23 @@
   // Atlas files reduce package entries; every displayed src is still one complete 32px sheep.
   var rows = {idle:[0,2],walk:[1,4],sit:[2,2],eat:[3,3],drink:[4,3],lie:[5,2],sleep:[6,2]};
   var cache = Object.create(null);
-  function load(prefix) {
-    if (cache[prefix]) return cache[prefix];
-    var entry = cache[prefix] = {frames:Object.create(null),status:'loading'};
+  function hexColor(value){var m=/^#?([0-9a-f]{6})$/i.exec(value||'');return m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16)]:null;}
+  function recolor(ctx,palette){
+    var imageData=ctx.getImageData(0,0,32,32),data=imageData.data,target=hexColor(palette);
+    if(!target)return;
+    for(var i=0;i<data.length;i+=4){
+      if(data[i+3]<180)continue;
+      var r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b),avg=(r+g+b)/3;
+      if(avg<145||max-min>46||r-g>37||g-b>42)continue;
+      var shade=Math.max(.62,Math.min(1.12,avg/224));
+      data[i]=Math.round(target[0]*shade);data[i+1]=Math.round(target[1]*shade);data[i+2]=Math.round(target[2]*shade);
+    }
+    ctx.putImageData(imageData,0,0);
+  }
+  function load(prefix,palette) {
+    var cacheKey=prefix+'|'+(palette||'');
+    if (cache[cacheKey]) return cache[cacheKey];
+    var entry = cache[cacheKey] = {frames:Object.create(null),status:'loading'};
     var image = document.createElement('img');
     image.onload = function () {
       try {
@@ -18,10 +32,12 @@
           for(var frame=0;frame<row[1];frame+=1){
             context.clearRect(0,0,32,32);
             context.drawImage(image,frame*32,row[0]*32,32,32,0,0,32,32);
+            if(palette)recolor(context,palette);
             entry.frames[pose+'-'+frame]=canvas.toDataURL('image/png');
           }
         });
         entry.status='ready';
+        if(typeof root.FarmSheepFrames.onReady==='function')root.FarmSheepFrames.onReady();
       } catch(error) {entry.frames=Object.create(null);entry.status='fallback';}
       image.onload=null;image.onerror=null;
     };
@@ -30,10 +46,26 @@
     return entry;
   }
   function resolve(path) {
-    var match=/^(\.\/assets\/sheep\/(?:young|adult)-(?:normal|gift|mint|peach|wish|rainbow)-(?:wool|shorn))-(idle|walk|sit|eat|drink|lie|sleep)-([0-3])\.png$/.exec(path);
+    var match=/^(\.\/assets\/sheep\/(young|adult)-([a-z][a-z0-9-]*)-(wool|shorn))-(idle|walk|sit|eat|drink|lie|sleep)-([0-3])\.png$/.exec(path);
     if(!match)return path;
-    var entry=load(match[1]);
-    return entry.frames[match[2]+'-'+match[3]] || match[1]+'-idle.png';
+    var base=match[1],pose=match[5],frame=match[6],breed=match[3],isBase=['normal','gift','mint','peach','wish','rainbow'].indexOf(breed)>=0;
+    if(!isBase){
+      var species=root.FarmBreeding&&root.FarmBreeding.byId[breed];
+      if(!species)return path;
+      base='./assets/sheep/'+match[2]+'-normal-'+match[4];
+      var tinted=load(base,match[4]==='wool'?species.color:null);
+      return tinted.frames[pose+'-'+frame]||tinted.frames['idle-0']||base+'-idle.png';
+    }
+    var entry=load(base);
+    return entry.frames[pose+'-'+frame] || base+'-idle.png';
   }
-  root.FarmSheepFrames={resolve:resolve,preload:load};
+  function preload(prefix){
+    var match=/^\.\/assets\/sheep\/(young|adult)-([a-z][a-z0-9-]*)-(wool|shorn)$/.exec(prefix);
+    if(match&&root.FarmBreeding&&root.FarmBreeding.byId[match[2]]){
+      var base='./assets/sheep/'+match[1]+'-normal-'+match[3],species=root.FarmBreeding.byId[match[2]];
+      return load(base,match[3]==='wool'?species.color:null);
+    }
+    return load(prefix);
+  }
+  root.FarmSheepFrames={resolve:resolve,preload:preload};
 }(window));

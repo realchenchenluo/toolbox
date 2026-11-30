@@ -7,13 +7,14 @@ base='/sheep-farm/'
 testbase=base+'.work/ui-check/'
 entry=(root/'index.html').read_text(encoding='utf-8')
 entry=entry.replace('<head>','<head>\n<base href="'+base+'">\n<script src="'+testbase+'native.js"></script>')
-entry=entry.replace('./assets/app.js?v=20261126-rainbow-12',testbase+'app-qa.js')
+import re
+entry=re.sub(r'\./assets/app\.js\?v=[^"\s]+',testbase+'app-qa.js',entry)
 entry=entry.replace('</body>','<script defer src="'+testbase+'checks.js"></script>\n</body>')
 (qa/'index.html').write_text(entry,encoding='utf-8')
 (qa/'native.js').write_text((root/'tests/fixtures/native-window.js').read_text(encoding='utf-8'),encoding='utf-8')
 (qa/'checks.js').write_text((root/'tests/browser-controls.js').read_text(encoding='utf-8'),encoding='utf-8')
 app=(root/'assets/app.js').read_text(encoding='utf-8')
-api="""window.FarmQA={get state(){return state;},render:render,tick:tick,
+api="""window.FarmQA={get state(){return state;},render:render,tick:tick,addSheep:addSheep,moveSheepArea:moveSheepArea,startBreeding:startBreeding,claimBredSheep:claimBredSheep,save:saveState,
 reset:function(level){closeModal();state=cloneState();storageHydrated=true;state.level=level;state.gold=100000;state.earned=100000;state.tutorial.seen=true;state.tutorial.done=true;state.upgrades.capacity=7;state.hay=200;state.water=200;state.wool=1000;state.meat=1000;lastPaidAction='';lastPaidAt=0;state.sheep.forEach(function(s){s.age=80;s.wool=100;});render();},setCloud:function(x){cloudStore=x;}};"""
 needle='  render(); hydratePlatformState(); setInterval(tick, 4000);'
 assert needle in app

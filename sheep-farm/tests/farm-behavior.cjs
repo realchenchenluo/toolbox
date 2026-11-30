@@ -131,7 +131,7 @@ async function run() {
   const t=boot(),g=t.game,s=g.state;s.level=6;s.gold=100000;
   g.unlockBreed('mint');g.buySheep('mint');g.unlockBreed('peach');g.buySheep('peach');
   const normal=s.sheep[0],age=normal.age;normal.wool=0;g.tick();
-  assert.ok(Math.abs(normal.wool-10.08)<.00001);assert.ok(Math.abs(normal.age-age-1.08)<.00001);
+  assert.ok(Math.abs(normal.wool-10.08*g.seasonInfo().wool)<.00001);assert.ok(Math.abs(normal.age-age-1.08*g.seasonInfo().growth)<.00001);
   s.sheep=s.sheep.filter(x=>x.breed!=='mint');assert.equal(g.flockBonus('mint'),1);
   assert.equal(g.flockBonus('peach'),1.2);
   const adult=s.sheep.find(x=>x.breed==='peach');adult.age=60;g.sellLiveSheep(adult.id);assert.equal(g.flockBonus('peach'),1);
@@ -257,7 +257,7 @@ function haul(boots,basket) {
   const workerBefore={x:s.worker.x,y:s.worker.y};g.animateSheep();
   const travelled=Math.hypot((s.worker.x-workerBefore.x)*field/100,(s.worker.y-workerBefore.y)*400/100);
   assert.ok(Math.abs(travelled-6.72*1.3*2)<.001);
-  s.sheep=[sheep];sheep.wool=0;g.tick();assert.equal(sheep.wool,8.4);assert.equal(sheep.age,8.9);
+  s.sheep=[sheep];sheep.wool=0;g.tick();assert.equal(sheep.wool,8.4);assert.ok(Math.abs(sheep.age-(8+.9*g.seasonInfo().growth))<1e-9);
 }
 {
   const slow=haul(0,0),fast=haul(3,0),big=haul(0,1);

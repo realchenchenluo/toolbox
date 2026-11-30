@@ -35,3 +35,9 @@
 - 动态列表用listHTML避免周期性销毁按钮，按压至click完成期间延迟重建；羊和羊毛按ID复用节点。待领取奖励的loading变量必须在breedCards外层声明。运行node tests/interaction-safety.cjs覆盖双击、按压、超时和只读帮助；浏览器60项动作测试生成器为tools/prepare-ui-check.py。
 
 - v12取消彩虹羊品种数量上限，保留LV8、金币和羊圈总容量限制。禁止改存档键或重置进度。旧rainbowLimit仅兼容保留，不再用于购买/领奖；rainbow-cap订单按原ID/货物迁移为rainbow奖励。羊仔奖励3.15%、羊圈扩容0.6%。运行node tests/rainbow-unlimited.cjs，浏览器需验证第7只购买与第8只奖励领取。
+
+
+- v13 保留 capacity() 为原羊圈容量，breederCapacity() 为独立种羊栏0/2/4/6，只能将成年羊移入；不可扣减旧名额或删除旧羊。育种任务与待领后代、breedStars存原存档，发现品种后开放购买；新档24种均未发现，不得预解锁。
+- 育种新增24种，配方依赖顺序与星级、成本在 assets/farm-breeding.js。亲羊锁定期间不得转栏、出售或重复扣费；领取需普通羊圈空位，满圈保留。星级最高5，羊毛/羊肉每星+12%至+48%，商店高星价每星+35%，新物种不得叠加全场光环。
+- 新物种图像经 sheep-frames.js 对完整32px帧羊毛区调色；不得生成缺失物种路径，portrait用idle-0解析，兜底仍为完整normal羊。新增图鉴按需加载，列表用listHTML保护按压。每季30天，春成长/夏长毛/秋原料价分别+6%，冬无惩罚。
+- v13执行 node tests/breeding-rules.cjs 及现有存档、经济、操作、羊帧和布局检查；浏览器84项含育种配方、分流、购买与图鉴，测试页不进入产物。用户敲定前只交付在线入口，不主动交付正式ZIP。
