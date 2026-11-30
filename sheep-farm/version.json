@@ -1,7 +1,7 @@
 {
-  "version": "20261130-talents-14",
-  "sourceCommit": "7d541a2e98ade5c894a35814055680587a0514eb",
-  "artifactSha256": "d0d3ff7d0b94593584cc91e98cb4e29e64632fee74d4cad260ba712983b2c353",
-  "packageFiles": 80,
-  "publishedAt": "2026-11-30T17:51:42+08:00"
+  "version": "20261130-seasons-15",
+  "sourceCommit": "0df67a7763f64e8e5b12d5ed7f3a38fb216c771d",
+  "artifactSha256": "2793f16225035b35cd13930d26bbac2255c312672081d7c566fc0191fea148d0",
+  "packageFiles": 91,
+  "publishedAt": "2026-11-30T19:09:04+08:00"
 }

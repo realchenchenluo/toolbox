@@ -6,7 +6,7 @@
   function slotsForLevel(level) { return level >= 5 ? 3 : 2; }
   function bonuses(satisfaction) {
     var points = integer(satisfaction, MAX_SATISFACTION);
-    return { yield: 1 + points * .001, growth: 1 + points * .0005 };
+    return { yield: 1 + points * .002, growth: 1 + points * .001, order:1+points*.0005 };
   }
   function pricesValue(order, prices) { return (order.goods.wool || 0) * prices.wool + (order.goods.meat || 0) * prices.meat; }
   function reward(order, prices) { return Math.round(pricesValue(order, prices) * (isRare(order) ? .8 : order.lane === 'mixed' ? 1.18 : 1.15)); }

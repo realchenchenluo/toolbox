@@ -3,7 +3,7 @@
   function esc(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function go(label,target){return '<button type="button" class="help-go" data-help-go="'+target+'">'+label+' ↗</button>';}
   var tips={normal:'前期主力。幼羊也能剪毛。',gift:'买入一只就永久开启礼盒工坊。',mint:'在场有长毛光环，3 只达到 +60%。',peach:'成长光环适合搭配幼羊，3 只达到 +60%。',wish:'买入一只，永久开启稀有订单资格。',rainbow:'长大慢、产毛多；LV8 开放，品种数量不限。'};
-  function breedTip(key){var special=root.FarmBreeding&&root.FarmBreeding.byId[key];return special?special.ability.text+'。成年后在场生效，同品种不叠加。':tips[key]||tips.normal;}
+  function breedTip(key,star){var special=root.FarmBreeding&&root.FarmBreeding.byId[key];return special?root.FarmBreeding.abilityText(special,star||1)+'。成年后在场生效，同品种取最高星。':tips[key]||tips.normal;}
   function render(tab,c){
     var html='',copy='',title='玩法说明';
     if(tab==='quick'){
@@ -12,14 +12,14 @@
       html='<ol class="help-quick">'+steps.map(function(s,i){return '<li><b>'+(i+1)+'</b><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>';}).join('')+'</ol><p class="help-start-note">新档：第 0 天、300 金币、3 只幼羊。先留补给钱，再升级和买羊。</p><button type="button" class="welcome-start" data-action="replay-tutorial">跟着指引玩一遍</button>';
     }else if(tab==='route'){
       copy='先稳住收入，再添帮手，最后育种和攒退休金。';
-      var stages=[['LV1–2','剪毛赚钱','先卖羊毛，再升等级。绒糖羊可开启礼盒工坊。','market','去集市'],['LV3–5','雇工与搭配','雇工帮你拾毛；薄荷羊加快长毛，蜜桃羊帮助幼羊成长。','upgrade','去升级'],['LV6–8','培育新品种','建种羊牧栏，选两只成年羊，按图鉴配方培育。发现后才能购买。','breeding','去育种'],['经营稳定后','攒够退休金','在账本输入金额存钱，现金会等额减少。存够 1000 万即可退休。','ledger','去账本']];
+      var stages=[['LV1–2','剪毛赚钱','先卖羊毛，再升等级。绒糖羊可开启礼盒工坊。','market','去集市'],['LV3–5','雇工与搭配','雇工帮你拾毛；薄荷羊加快长毛，蜜桃羊帮助幼羊成长。','upgrade','去升级'],['LV6–8','培育新品种','建种羊牧栏，选两只成年羊，按图鉴配方培育。发现后才能购买。','breeding','去育种'],['经营稳定后','攒够退休金','在账本输入金额存钱，现金会等额减少。存够 5000 万即可退休。','ledger','去账本']];
       html='<ol class="help-route">'+stages.map(function(s){return '<li><span class="help-level">'+s[0]+'</span><h3>'+s[1]+'</h3><p>'+s[2]+'</p>'+go(s[4],s[3])+'</li>';}).join('')+'</ol>';
     }else if(tab==='breeds'){
       copy='基础特殊羊先解锁再购买。育种羊首次必须亲自培育。';
-      html='<div class="help-breeds">'+Object.keys(tips).map(function(key){var m=c.breeds[key];return '<article><img src="./assets/sheep/young-'+key+'-wool-idle.png" width="56" height="56" alt=""><div><strong>'+m.name+' · LV'+m.level+'</strong><p>'+esc(breedTip(key))+'</p></div></article>';}).join('')+'</div><p class="help-start-note">新增 24 种育种羊各有特殊能力。成年后生效，在种羊栏也有效；同品种不叠加。五星最高增加 48% 羊毛和肉量。</p>'+go('查看育种图鉴','breeding');
+      html='<div class="help-breeds">'+Object.keys(tips).map(function(key){var m=c.breeds[key];return '<article><img src="./assets/sheep/young-'+key+'-wool-idle.png" width="56" height="56" alt=""><div><strong>'+m.name+' · LV'+m.level+'</strong><p>'+esc(breedTip(key))+'</p></div></article>';}).join('')+'</div><p class="help-start-note">新增 24 种育种羊各有特殊能力。成年后生效，在种羊栏也有效；同品种取最高星，五星能力为一星的1.6倍，背篓额外容量按星数增加。五星最高增加 48% 羊毛和肉量。</p>'+go('查看育种图鉴','breeding');
     }else{
       copy='遇到问题，展开对应一条就好。';
-      var faq=[['为什么剪完毛还不能卖？','剪下来的毛在草地上，要点毛团拾取。雇工搬回收纳棚后也会入库。'],['怎么育种？','LV6 后先建种羊牧栏。在羊群里送入两只成年羊，再到「育种」选择亲羊和配方。等待完成后领取，亲羊会保留。'],['新品种、星级有什么用？','新羊成年后有各自能力，图鉴可查。培育成功后商店开放购买；两只同品种成年羊可继续提星，每星多 12% 产量，最高五星 +48%。'],['为什么有羊不能卖？','60 日龄才能出栏。正在育种的亲羊会锁定，等培育完成再操作。'],['经营收支和退休金怎么算？','售卖收入先进入现金。升级看累计收入，存退休金则会扣掉同额现金。补给每格随等级为 2/3/6/15/50/150/500/2000 金币，容量也会扩大。'],['稀有订单概率是多少？','先购入星愿羊并完成至少 15 单。满足条件的刷新中，羊圈 +2 为 0.6%；LV8 彩虹羊仔为 3.15%。同场最多一张稀有单，领奖后至少隔 40 单；满圈羊仔会保留。'],['进度怎么保存？','每 12 秒自动保存，也可点草场标题旁的「保存」。退出前留意保存成功提示。'],['白天、季节有什么区别？','白天 48 秒，夜晚 12 秒。每季 30 天：春季成长、夏季长毛、秋季售价各 +6%，冬季正常经营。']];
+      var faq=[['为什么剪完毛还不能卖？','剪下来的毛在草地上，要点毛团拾取。雇工搬回收纳棚后也会入库。'],['怎么育种？','LV6 后先建种羊牧栏。点「育种 → 选择成年羊入棚」，送入两只后直接选配方。等待完成后领取，亲羊会保留。'],['新品种、星级有什么用？','新羊成年后有各自能力，图鉴可查。培育成功后商店开放购买；两只同品种成年羊可继续提星，每星多 12% 产量，最高五星 +48%；特殊能力也随星级提高，同品种只取最高星。'],['为什么有羊不能卖？','60 日龄才能出栏。正在育种的亲羊会锁定，等培育完成再操作。'],['经营收支和退休金怎么算？','售卖收入先进入现金。升级看累计收入，存退休金则会扣掉同额现金。补给每格随等级为 2/3/6/15/50/150/500/2000 金币，容量也会扩大。'],['稀有订单概率是多少？','先购入星愿羊并完成至少 15 单。满足条件的刷新中，羊圈 +2 为 0.6%；LV8 彩虹羊仔为 3.15%。同场最多一张稀有单，领奖后至少隔 40 单；满圈羊仔会保留。'],['进度怎么保存？','每 12 秒自动保存，也可点草场标题旁的「保存」。退出前留意保存成功提示。'],['雇工、批量购买怎么用？','LV3/5/7各能付费雇一人，最多3人独立拾毛。购羊页可选单只、5只、10只或自定数量；钱或空位不足时整批不扣费。'],['客户满意度有什么用？','普通单+1，稀有单+2，最高100。产毛最多+20%、长毛+10%、普通原料订单和礼盒委托报酬+5%，不提高稀有奖励概率。'],['白天、季节有什么区别？','白天 48 秒，夜晚 12 秒。每季 30 天：春季成长、夏季长毛、秋季售价各 +6%，冬季正常经营。']];
       html='<div class="help-faq">'+faq.map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('')+'</div>';
     }
     return {title:title,copy:copy,html:html};

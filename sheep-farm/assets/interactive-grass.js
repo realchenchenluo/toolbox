@@ -64,15 +64,16 @@
     var probe = document.createElement('canvas');
     if (!field || !scene || !probe.getContext || !probe.getContext('2d')) return null;
     var tufts = [], nodes = [], actors = {}, width = 0, height = 0, last = 0, frame = 0, enabled = true;
-    var palettes = {}, lastNight = null, reduced = false, visibilityPaused = false, destroyed = false;
+    var palettes = {}, lastNight = null, lastSeason='', reduced = false, visibilityPaused = false, destroyed = false;
     try { reduced = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (error) {}
     var canAnimate = typeof root.requestAnimationFrame === 'function';
 
     function art(variant, shade, night) {
-      var key = variant + '-' + shade + '-' + night;
+      var season=scene.getAttribute?scene.getAttribute('data-season')||'spring':'spring';var key = variant + '-' + shade + '-' + night+'-'+season;
       if (palettes[key]) return palettes[key];
       var canvas = document.createElement('canvas'); canvas.width = 12; canvas.height = 14;
       var ctx = canvas.getContext('2d'), colors = night ? ['#35563b','#456d40','#5d8351','#7b9b61'] : ['#4f803c','#66983f','#85b34f','#a1c967'];
+      if(season==='autumn')colors=night?['#54553a','#6d6942','#8a814d','#a49c62']:['#81723d','#a68e47','#c4a752','#d5bc72'];if(season==='winter')colors=night?['#687d72','#85998b','#9faea0','#c1cbb8']:['#a2b3a0','#becbb5','#d7dfcb','#f1f3e6'];if(season==='summer'&&!night)colors=['#3f7136','#578d38','#70a344','#8dbb55'];
       function color(index) { return colors[Math.max(0, index - shade)]; }
       // Roots form one connected cluster; blades have four different, fixed silhouettes.
       ctx.fillStyle = color(0); ctx.fillRect(1,11,10,3); ctx.fillRect(2,10,8,2);
@@ -96,10 +97,14 @@
       var bounds = field.getBoundingClientRect();
       if (bounds.width <= 0 || bounds.height <= 0) return;
       var nextWidth = Math.round(bounds.width), nextHeight = Math.round(bounds.height);
-      if (nextWidth === width && nextHeight === height && nodes.length) return;
+      var season=scene.getAttribute?scene.getAttribute('data-season')||'spring':'spring';
+      if (nextWidth === width && nextHeight === height && nodes.length && season===lastSeason) return;
+      lastSeason=season;
       nodes.forEach(function (node) { if (node.parentNode) node.parentNode.removeChild(node); });
       width = nextWidth; height = nextHeight; actors = {};
       tufts = makeTufts(width, height);
+      if(season==='summer')tufts=tufts.concat(tufts.slice(0,Math.floor(tufts.length*.35)).map(function(t){var extra={};Object.keys(t).forEach(function(k){extra[k]=t[k];});extra.x=clamp(t.x+13,55,width-55);extra.y=clamp(t.y+9,height*.19,height*.81);return extra;}));
+      if(season==='winter')tufts=tufts.filter(function(t,i){return i%3===0;});
       nodes = tufts.map(function (tuft) {
         var node = document.createElement('canvas'); node.width = 30; node.height = 26;
         node.className = 'interactive-grass-tuft'; node.setAttribute('aria-hidden','true');
@@ -108,6 +113,7 @@
         return node;
       });
       field.setAttribute('data-grass-count', String(tufts.length));
+      field.setAttribute('data-grass-season',season);
     }
     function attach() {
       resize();
@@ -136,7 +142,7 @@
       var shake = rustling ? Math.sin(age * 55 + tuft.phase) * (1 - age / .35) * 1.1 : 0;
       var amount = tuft.lean + wind + shake, offsets = [];
       for (var row = 0; row < h; row += 1) offsets.push(Math.round(amount * Math.pow(1 - row / Math.max(1,h - 1),1.6)));
-      var key = night + '|' + shade + '|' + h + '|' + offsets.join(',') + (rustling ? '|' + Math.floor(age * 24) : '');
+      var key = (scene.getAttribute?scene.getAttribute('data-season'):'spring')+'|'+night + '|' + shade + '|' + h + '|' + offsets.join(',') + (rustling ? '|' + Math.floor(age * 24) : '');
       if (node._grassKey === key) return;
       node._grassKey = key;
       var ctx = node._grassContext, source = art(tuft.variant, shade, night);
