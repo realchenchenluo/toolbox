@@ -1,7 +1,7 @@
 {
-  "version": "20261130-breeding-13",
-  "sourceCommit": "f0754ef8fd4bea04db58fa198f2ef6d4b3317282",
-  "artifactSha256": "8127a0d6e7692acd0c6bdea98e63a2e3a38b7b3be9d57d44cb7b077d40ba63f1",
-  "packageFiles": 78,
-  "publishedAt": "2026-11-30T14:18:17+08:00"
+  "version": "20261130-talents-14",
+  "sourceCommit": "3285f2e3a6fd6eead9249b41ef127c4ebd7f1d51",
+  "artifactSha256": "d0d3ff7d0b94593584cc91e98cb4e29e64632fee74d4cad260ba712983b2c353",
+  "packageFiles": 80,
+  "publishedAt": "2026-11-30T17:50:21+08:00"
 }

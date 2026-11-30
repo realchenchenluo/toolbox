@@ -26,7 +26,39 @@
     {id:'meteor',name:'流星羊',parents:['crystal','phoenix'],color:'#8793d7',wool:2.18,meat:2.06,price:89000},
     {id:'universe',name:'万象羊',parents:['flower','meteor'],color:'#64a99f',wool:2.45,meat:2.22,price:96000}
   ];
-  var byId=Object.create(null);species.forEach(function(item,index){item.tier=Math.floor(index/6)+1;byId[item.id]=item;});
+  var talents=[
+    ['hunger',.08,'节粮','全场饱腹消耗减少 8%'],
+    ['hayRefill',.10,'草料管家','每次添草多补充 10%'],
+    ['nightWool',.12,'月下长绒','夜晚全场长毛加快 12%'],
+    ['packing',.34,'炉火助手','礼盒加工速度提高 34%'],
+    ['grazing',2,'寻草','全场闲逛啃草额外恢复 2 点饱腹'],
+    ['woolSale',.03,'织物鉴赏','散装羊毛售价提高 3%'],
+    ['breedSpeed',.08,'育种共鸣','新启动的培育时间缩短约 8%'],
+    ['dayGrowth',.08,'向阳生长','白天全场成长加快 8%'],
+    ['restCare',.3,'安神','每只羊开始休息时额外恢复 0.3 幸福度'],
+    ['woolFeedDuration',.15,'长绒调配','新购买的长绒精料持续时间增加 15%'],
+    ['thirst',.10,'耐渴','全场口渴消耗减少 10%'],
+    ['meatSale',.03,'鲜肉鉴赏','散装羊肉售价提高 3%'],
+    ['order',.03,'熟客牵线','普通原料订单报酬提高 3%'],
+    ['boxSavings',.04,'巧手包装','每份礼盒少消耗 4% 原料'],
+    ['waterRefill',.10,'引泉','每次加水多补充 10%'],
+    ['growthFeedDuration',.15,'成长调配','新购买的成长精料持续时间增加 15%'],
+    ['workerSpeed',.10,'顺风搬运','雇工行走速度提高 10%'],
+    ['pickupRange',8,'寻绒','雇工顺手拾取范围扩大 8 像素'],
+    ['pureDiscount',.08,'纯系传承','同品种提星的培育费降低 8%'],
+    ['storage',.08,'补给扩容','干草槽与水槽容量增加 8%'],
+    ['dayWool',.08,'日光长绒','白天全场长毛加快 8%'],
+    ['care',.15,'花香陪伴','每 4 秒额外恢复 0.15 幸福度'],
+    ['workerCarry',1,'轻巧背篓','雇工每趟多搬 1 堆羊毛'],
+    ['season',.03,'四季祝福','当前春夏秋季节加成由 6% 提高至 9%']
+  ];
+  var byId=Object.create(null);species.forEach(function(item,index){item.tier=Math.floor(index/6)+1;item.ability={key:talents[index][0],value:talents[index][1],name:talents[index][2],text:talents[index][3]};byId[item.id]=item;});
+  function effects(flock){
+    var result={active:[]};talents.forEach(function(t){result[t[0]]=0;});
+    var present=Object.create(null);(flock||[]).forEach(function(s){if(s.age>=60&&byId[s.breed])present[s.breed]=true;});
+    species.forEach(function(s){if(present[s.id]){result[s.ability.key]=s.ability.value;result.active.push(s.id);}});
+    return result;
+  }
   function isSpecial(id){return !!byId[id];}
   function starYield(star){return 1+Math.max(0,Math.min(4,Math.floor(Number(star)||1)-1))*.12;}
   function offspringStar(a,b){return Math.min(5,Math.max(1,Math.floor(((Number(a)||1)+(Number(b)||1))/2)+1));}
@@ -34,5 +66,5 @@
   function incubationTicks(item){return 10+item.tier*5;}
   function breederCapacity(upgrade){return Math.max(0,Math.min(3,Math.floor(Number(upgrade)||0)))*2;}
   function byOrder(){return species.slice();}
-  root.FarmBreeding={species:species,byId:byId,isSpecial:isSpecial,starYield:starYield,offspringStar:offspringStar,breedCost:breedCost,incubationTicks:incubationTicks,breederCapacity:breederCapacity,byOrder:byOrder};
+  root.FarmBreeding={species:species,byId:byId,isSpecial:isSpecial,starYield:starYield,offspringStar:offspringStar,breedCost:breedCost,incubationTicks:incubationTicks,breederCapacity:breederCapacity,byOrder:byOrder,effects:effects};
 }(window));
