@@ -16,7 +16,7 @@
    click('[data-drop-id]');assert(s().woolDrops.length===2,'羊毛拾取响应');
    action('sell-wool');assert(s().wool===0,'出售羊毛');action('sell-meat');assert(s().meat===0,'出售羊肉');
    action('level-up');assert(s().level===2,'等级升级');
-   for(var tab of ['market','upgrade','order','flock','ledger']){click('.control-tab[data-panel-tab="'+tab+'"]');assert(document.querySelector('[data-panel-view="'+tab+'"]').classList.contains('active'),'功能标签 '+tab);}
+   for(var tab of ['market','upgrade','order','flock','breeding','ledger']){click('.control-tab[data-panel-tab="'+tab+'"]');assert(document.querySelector('[data-panel-view="'+tab+'"]').classList.contains('active'),'功能标签 '+tab);}
    action('buy');var b=document.querySelector('[data-buy-breed="normal"]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
    s().gold-=1;q.tick();assert(b.isConnected,'跨刷新长按保留购羊按钮');
    b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));cash=s().gold;var count=s().sheep.length;b.click();b.click();
@@ -51,7 +51,7 @@
    click('.control-tab[data-panel-tab="flock"]');var parentIds=s().sheep.map(function(x){return x.id;});
    click('[data-flock-move="'+parentIds[0]+'"]');click('[data-flock-move="'+parentIds[1]+'"]');assert(s().sheep.every(function(x){return x.area==='breeding';}),'两只成年羊分流');
    assert(!document.querySelector('#breeder-paddock').hidden&&document.querySelectorAll('[data-breeder-id]').length===2,'独立种羊牧栏显示完整羊');
-   click('[data-flock-tab="breeding"]');function choose(selector,value){var el=document.querySelector(selector);el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}
+   click('.control-tab[data-panel-tab="breeding"]');assert(document.querySelector('[data-panel-view="breeding"]').classList.contains('active'),'独立育种面板');function choose(selector,value){var el=document.querySelector(selector);el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}
    choose('#breeder-parent-a',parentIds[0]);choose('#breeder-parent-b',parentIds[1]);choose('#breeding-target','sage');
    assert(!document.querySelector('[data-action="start-breeding"]').disabled,'选择亲羊与配方后可培育');cash=s().gold;action('start-breeding');
    assert(s().breeding.active.breed==='sage'&&s().gold<cash,'培育扣费并保存任务');assert(q.moveSheepArea(parentIds[0])===false,'育种中的亲羊禁止转栏');

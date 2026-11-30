@@ -21,7 +21,34 @@ assert.deepEqual([1, 2, 3, 4, 5].map(n=>Number(rules.starYield(n).toFixed(2))), 
 assert.equal(rules.offspringStar(1, 1), 2);
 assert.equal(rules.offspringStar(4, 5), 5);
 
+assert.equal(new Set(Array.from(rules.species,s=>s.ability.key)).size,24,'every species has a distinct gameplay ability');
+for(const species of rules.species){
+  assert.ok(species.ability.text.length>5);
+  assert.equal(rules.effects([{breed:species.id,age:59}])[species.ability.key],0,'juveniles do not activate talents');
+  const effect=rules.effects([{breed:species.id,age:60},{breed:species.id,age:90}]);
+  assert.equal(effect[species.ability.key],species.ability.value,'duplicate adults do not stack');
+  assert.equal(effect.active.length,1);
+}
 async function integration() {
+// Talent changes use the same price, input and storage paths as the actual game.
+{
+ const talents=boot({calendarVersion:1,level:8,gold:500000,workshopUnlocked:true,
+  sheep:rules.species.map((b,i)=>({id:'talent-'+i,breed:b.id,age:60,hunger:90,thirst:90,wool:0}))});
+ const g=talents.game,s=g.state;
+ assert.equal(g.abilities().active.length,24);
+ assert.equal(g.recipeInput('wool'),1.92);assert.equal(g.recipeInput('meat'),2.4);
+ s.wool=1.92;g.startConveyor('wool');assert.equal(s.wool,0);assert.equal(s.conveyor.wool.running,true);
+ g.advanceConveyor('wool');g.advanceConveyor('wool');g.advanceConveyor('wool');assert.equal(s.boxes.wool,1);
+ assert.equal(g.workerCapacity(0),5);
+ const cap=g.hayCapacity();s.hay=0;const wallet=s.gold;g.refillSupply('hay');
+ assert.ok(Math.abs(s.hay-cap/10*1.1)<1e-9);assert.equal(wallet-s.gold,2000);
+ g.buySpecialFeed('wool');g.buySpecialFeed('growth');assert.equal(s.feeds.wool,35);assert.equal(s.feeds.growth,52);
+ await g.saveState(false);const again=boot(talents.saved()).game;assert.equal(again.state.feeds.growth,52);
+ const dream=g.state.sheep.find(x=>x.breed==='dream'),other={breed:'dream',star:1};
+ assert.ok(g.breedingFee(rules.byId.dream,dream,other)<rules.breedCost(rules.byId.dream,rules.offspringStar(dream.star,1)));
+ s.sheep=[];assert.equal(g.abilities().active.length,0);assert.equal(g.recipeInput('wool'),2);
+}
+
   const saved = {
     level: 6,
     gold: 20000,

@@ -59,6 +59,10 @@ def wool_body(draw, pose):
     for x, y in curls:
         rect(draw, (x, y, x + 1, y), SHADOW)
         rect(draw, (x + 1, y - 1, x + 2, y - 1), WOOL_BRIGHT)
+    # Fleece highlights stay inside the existing complete body silhouette.
+    for x, y in [(11, 16), (16, 14), (14, 20)]:
+        rect(draw, (x, y, x + 1, y), WOOL_BRIGHT)
+        draw.point((x, y + 1), fill=WOOL)
 
 
 def shorn_body(draw, pose):
@@ -173,6 +177,8 @@ def young_frame(pose, woolly, phase=None):
     d.polygon([(11, 18), (13, 15), (18, 15), (20, 17), (18, 20), (12, 20)], fill=WOOL_LIGHT if woolly else SKIN_LIGHT)
     if woolly:
         rect(d, (11, 19, 12, 19), SHADOW); rect(d, (17, 16, 18, 16), SHADOW)
+        rect(d, (12, 16, 13, 16), WOOL_BRIGHT); rect(d, (15, 20, 16, 20), WOOL_BRIGHT)
+        d.point((15, 18), fill=WOOL); d.point((11, 21), fill=SHADOW)
     if resting:
         rect(d, (13, 25, 24, 26), INK); rect(d, (15, 25, 22, 25), WOOL_LIGHT)
     lowered = pose in ('eat', 'drink')

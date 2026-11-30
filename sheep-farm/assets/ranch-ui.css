@@ -1,0 +1,65 @@
+/* Meadow ledger: grass, clear sky and timber, with readable controls. */
+:root { --ranch-ink:#294b39; --ranch-muted:#526b53; --ranch-green:#527c45; --ranch-line:#cad8ba; --ranch-paper:#f8faee; --text-body:15px; --text-small:13px; --text-heading:18px; }
+body { color:var(--ranch-ink); font-family:'Microsoft YaHei','PingFang SC',sans-serif; font-variant-numeric:tabular-nums; }
+button,input,select { font-family:inherit; }
+.panel-header h3,.breeding-heading h4 { color:var(--ranch-ink); font-size:var(--text-heading); }
+.panel-header .weather,.small-muted,.clock-day,.clock-period,.clock-caption,.stat-label,.save-button,.farm-guide strong,.action-button b { font-size:var(--text-small); }
+.stat-chip strong,.mini-title strong,.market-price,.clock-readout>strong { font-family:inherit; font-variant-numeric:tabular-nums; }
+.action-copy strong,.control-tab,.warehouse-row,.market-line strong,.upgrade-copy strong,.level-card strong,.flock-hint,.breeding-form label { font-size:var(--text-body); }
+.action-button,.action-button.primary,.action-button.danger { grid-template-rows:auto auto; min-height:70px; }
+.action-button.is-ready { background:#527c45; border-color:#456a3c; box-shadow:0 3px #3c5d34,inset 0 1px #8eae70; }
+.action-button.is-ready .action-copy strong,.action-button.is-ready b { color:#fffbed; }
+.control-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.control-tab { font-size:var(--text-small); }
+.control-tab.active { background:#527c45; box-shadow:0 2px #3e6235,inset 0 1px #8db26d; }
+.side-view>.panel-card { border:0; box-shadow:none; }
+.market-line .product-copy small,.market-price .price-label,.warehouse-row small,.upgrade-copy small,.row-meta,.flock-bonus { font-size:var(--text-small); color:var(--ranch-muted); }
+.text-link { padding:5px; border:0; background:none; color:#396f5c; font-size:var(--text-small); text-decoration:underline; }
+.flock-hint { color:var(--ranch-muted); line-height:1.7; }
+.breeding-section,.atlas-section { margin-top:12px; padding-top:12px; border-top:1px solid var(--ranch-line); }
+.breeding-heading { flex-wrap:wrap; }
+.breeding-heading h4 { margin:0; }
+.breeding-summary,.breeding-note,.breeding-upgrade-hint,.breeder-roster>p,.breeding-locked p,.breeding-result p { font-size:var(--text-small); color:var(--ranch-muted); }
+.breeding-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.breeding-form label:nth-child(3),.breeding-form>button { grid-column:1/-1; }
+.breeding-form select { min-height:44px; font-size:var(--text-small); color:var(--ranch-ink); background:#fffef6; }
+.ability-desk { margin:12px; border-top:1px solid var(--ranch-line); border-bottom:1px solid var(--ranch-line); }
+.ability-desk summary { padding:12px 0; cursor:pointer; font-size:var(--text-small); font-weight:700; }
+#ability-summary { padding:0 0 12px; font-size:var(--text-small); }
+#ability-summary>strong { display:block; margin-bottom:8px; }
+#ability-summary p { margin:0 0 9px; line-height:1.65; color:var(--ranch-muted); }
+#ability-summary p b { display:block; color:var(--ranch-ink); }
+.breed-atlas { grid-template-columns:1fr; }
+.atlas-species { grid-template-columns:48px minmax(0,1fr) auto; min-height:86px; padding:10px 0; border:0; border-bottom:1px solid var(--ranch-line); background:none; }
+.atlas-species.is-hidden { background:none; }
+.atlas-art { width:44px; height:44px; border-radius:5px; background:#e3edcf; }
+.atlas-art img { width:44px; height:44px; }
+.atlas-copy strong { font-size:var(--text-body); white-space:normal; }
+.atlas-copy small { font-size:var(--text-small); line-height:1.6; color:var(--ranch-muted); }
+.atlas-tier { font-size:var(--text-small); padding:0; border:0; }
+.atlas-progress { font-size:var(--text-small); }
+.workshop-card { margin:15px 0 0; padding-top:12px; border-top:2px solid var(--ranch-line) !important; background:#eef3df !important; }
+.workshop-subtitle { margin:5px 0 0; font-size:var(--text-small); color:var(--ranch-muted); }
+.workshop-state { padding:5px 8px; border-radius:4px; color:#536f52; background:#dce8c7; font-size:var(--text-small); }
+.workshop-state.running { color:#74541d; background:#f4df9f; }
+.workshop-landscape { position:relative; margin:0 13px 13px; overflow:hidden; border-bottom:3px solid #6f8751; background:#a5d5dc; }
+.workshop-landscape img { display:block; width:100%; height:auto; image-rendering:pixelated; }
+.workshop-landscape.is-working::after { content:''; position:absolute; top:17%; left:71%; width:8px; height:8px; background:#f9fae8; box-shadow:4px -8px #e5ebd8,-4px -16px #dce6dc; animation:workshop-smoke 1.5s steps(3,end) infinite; }
+@keyframes workshop-smoke { from { transform:translateY(0); opacity:.8; } to { transform:translateY(-13px); opacity:0; } }
+.recipe-tabs { padding:0 13px 12px; gap:0; border-bottom:1px solid var(--ranch-line); }
+.recipe-tab { position:relative; min-width:0; padding:10px 6px; border:1px solid #c7d6b2; border-radius:0; background:#f7faef; }
+.recipe-tab:first-child { border-radius:6px 0 0 6px; }.recipe-tab:last-child { border-radius:0 6px 6px 0; }
+.recipe-tab.active { border-color:#668a50; background:#dce9c5; }
+.recipe-tab strong { font-size:var(--text-body); color:var(--ranch-ink); }.recipe-tab small { font-size:var(--text-small); color:var(--ranch-muted); line-height:1.6; }
+.gift-symbol { display:block; width:30px; height:25px; margin-bottom:7px; border:3px solid #796544; background:#ead6a3; box-shadow:inset 0 -5px #c9ad77; }
+.gift-symbol::before { content:''; display:block; width:6px; height:22px; margin:-2px auto 0; background:#688951; border:1px solid #4e6c42; }.gift-meat { background:#e2b29a; box-shadow:inset 0 -5px #c58c72; }.gift-meat::before { background:#9c6454; border-color:#76513f; }
+.workshop-receipt { margin:0 13px 13px; padding-top:12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-gap:7px; }
+.workshop-receipt span { display:block; font-size:var(--text-small); color:var(--ranch-muted); }.workshop-receipt strong { display:block; margin-top:6px; font-size:var(--text-body); color:var(--ranch-ink); }
+.workshop-progress { padding:0 13px 13px; }.workshop-progress>div:first-child { font-size:var(--text-small); color:var(--ranch-muted); gap:8px; }.progress-track { height:8px; border-radius:2px; background:#d3dfbf; }.progress-track span { background:#79994e; }
+.workshop-actions { padding:0 13px 8px; }.workshop-actions button { min-height:44px; padding:9px 5px; font-size:var(--text-small); border-radius:6px; }.start-workshop { background:#527c45; color:#fffbed; }.deliver-boxes { border:1px solid #b8cca1; background:#e2eccf; color:var(--ranch-ink); }
+.box-inventory { margin:0 13px 13px; font-size:var(--text-small); color:var(--ranch-muted); }.order-row { margin:0 13px; border-top:1px solid #cad8b5; }.order-row span,.order-row strong,.order-row>b,.order-row button { font-size:var(--text-small); }.order-row button { min-height:42px; color:#6f5122; background:#ecd49a; }
+.workshop-actions button:disabled,.order-row button:disabled { color:#647759; background:#e1e9d3; border-color:#c4d0b3; box-shadow:none; opacity:.75; cursor:default; }
+.help-quick { margin:0; padding:0; list-style:none; }.help-quick li { display:grid; grid-template-columns:34px minmax(0,1fr); grid-gap:14px; padding:18px 0; border-bottom:1px solid var(--ranch-line); }.help-quick li>b { display:grid; place-items:center; width:32px; height:32px; background:#dfeacb; border-radius:6px; color:#446c3c; font-size:var(--text-body); }
+.help-quick h3,.help-route h3 { margin:0 0 7px; font-size:var(--text-heading); }.help-quick p,.help-start-note,.help-faq p,.help-route p,.help-breeds p { margin:0; font-size:var(--text-body); line-height:1.75; color:var(--ranch-muted); }.help-start-note { margin:18px 0; }.help-faq details { padding:17px 0; border-bottom:1px solid var(--ranch-line); }.help-faq summary { font-size:var(--text-body); font-weight:700; cursor:pointer; }.help-faq p { padding-top:11px; }
+@media(max-width:760px) { .control-tab { min-height:55px; }.action-copy strong { font-size:var(--text-small); }.action-button b { font-size:11px; }.stat-label { font-size:11px; }.pasture-card>.panel-header { flex-wrap:wrap; }.panel-header .weather { font-size:var(--text-small); }.workshop-receipt { grid-gap:4px; } }
+@media(prefers-reduced-motion:reduce) { .workshop-landscape.is-working::after { animation:none; } }

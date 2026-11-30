@@ -1,40 +1,27 @@
 (function(root){
   'use strict';
   function esc(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function money(value){return Math.floor(value).toLocaleString('en-US');}
   function go(label,target){return '<button type="button" class="help-go" data-help-go="'+target+'">'+label+' ↗</button>';}
-  var tips={
-    normal:'适合前期稳稳积累羊毛。幼羊也能剪毛，不必等到成年。',
-    gift:'想做礼盒时先买 1 只。只解锁品种不会开工坊，首次买入羊仔才开启；之后卖掉也保留入口。',
-    mint:'想更快剪毛时再买。必须留在羊场才有全场长毛加成；3 只达到 +60%，更多只数不再增加光环。',
-    peach:'想让幼羊更快成年时再买。必须在场；3 只达到全场成长 +60%，满场成年羊时不必急着添。',
-    wish:'想挑战稀有订单时买 1 只。首次购入永久开启资格；还要完成至少 15 单，稀有奖励并非每单必出。',
-    rainbow:'后期留有经营余钱再买。品种数量不限，但仍占用羊圈位置；产毛量是普通羊 4 倍，长大时间也更长。'
-  };
-  function breedTip(key){return root.FarmBreeding&&root.FarmBreeding.isSpecial(key)?'需要先在育种棚按图鉴配方培育。发现后可购买当前最高星级羊仔；高星价格提高，只加成这只羊的产量，不叠加全场光环。':tips[key]||tips.normal;}
+  var tips={normal:'前期主力。幼羊也能剪毛。',gift:'买入一只就永久开启礼盒工坊。',mint:'在场有长毛光环，3 只达到 +60%。',peach:'成长光环适合搭配幼羊，3 只达到 +60%。',wish:'买入一只，永久开启稀有订单资格。',rainbow:'长大慢、产毛多；LV8 开放，品种数量不限。'};
+  function breedTip(key){var special=root.FarmBreeding&&root.FarmBreeding.byId[key];return special?special.ability.text+'。成年后在场生效，同品种不叠加。':tips[key]||tips.normal;}
   function render(tab,c){
-    var html='',copy='',title='玩法说明',level=c.level,meta={};Object.keys(c.breeds).forEach(function(key){if(!c.breeds[key].special)meta[key]=c.breeds[key];});
-    if(tab==='route'){
-      title='先赚到钱，再慢慢扩张';copy='这是一条参考路线，可以按喜好调整。先留补给钱，解锁和买入都要另外花钱。';
-      html='<div class="help-now"><strong>你现在是 LV'+level+'</strong><p>'+esc(level<2?'先完成剪毛 → 拾取 → 集市卖出，积累第一笔收入。':level<3?'可先改善补给设施，再攒钱升 LV3，开放雇工和订单。':level<4?'雇工负责拾取，羊毛仍需到集市出售；先做能完成的普通订单。':level<6?'按需养薄荷羊和蜜桃羊，升级后记得预留上涨的补给费用。':'按当前羊圈和补给能力扩张，彩虹羊与退休储蓄放在经营稳定之后。')+'</p></div>';
-      var stages=[
-        [1,'先学会赚钱','补草、补水；毛满后剪，点地上羊毛捡起，再去集市出售。幼羊不用等成年就能剪。','market','去集市'],
-        [2,'先升等级，再买设施','累计收入达到 ¥'+money(c.levels[1].income)+'，再花 ¥'+money(c.levels[1].cost)+' 升 LV2。先按需改善草料仓、水池；礼盒路线可选购绒糖羊。','upgrades','看升级'],
-        [3,'雇工减轻拾取负担','升 LV3 后花 ¥'+money(c.workerCost)+' 雇工。集市卖货仍由你点；有订单时先预留交货原料。','staff','看雇工'],
-        [4,'按需要搭配特殊羊','LV4 薄荷羊帮全场更快长毛；LV5 蜜桃羊帮幼羊更快长大。两种光环都各最多 +60%。','nursery','看羊种'],
-        [6,'经营稳定再挑战稀有单','LV6 买入星愿羊开启资格。LV8 才能买彩虹羊；它产毛多、长大慢，先保证补给和空位。','orders','看订单'],
-        [8,'存退休金，保留周转钱','在账本输入要存的金额，现金会等额扣除。实际存够 1000 万退休；累计收入只是升级门槛。','ledger','去账本']
-      ];
-      html+='<ol class="help-route">'+stages.map(function(s){return '<li><span class="help-level">LV'+s[0]+(level>=s[0]?' · 已开放':'')+'</span><h3>'+s[1]+'</h3><p>'+s[2]+'</p>'+go(s[4],s[3])+'</li>';}).join('')+'</ol>';
+    var html='',copy='',title='玩法说明';
+    if(tab==='quick'){
+      copy='四步赚到第一笔金币。羊会自己走动和吃喝。';
+      var steps=[['添草加水','点左边草槽、右边水槽，各补一次。'],['剪羊毛','羊毛满 100% 后，点「剪羊毛」。幼羊也能剪。'],['捡起毛团','点草地上的羊毛，捡起才进入仓库。'],['到集市出售','点「集市 → 出售羊毛」，金币就进钱包。']];
+      html='<ol class="help-quick">'+steps.map(function(s,i){return '<li><b>'+(i+1)+'</b><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>';}).join('')+'</ol><p class="help-start-note">新档：第 0 天、300 金币、3 只幼羊。先留补给钱，再升级和买羊。</p><button type="button" class="welcome-start" data-action="replay-tutorial">跟着指引玩一遍</button>';
+    }else if(tab==='route'){
+      copy='先稳住收入，再添帮手，最后育种和攒退休金。';
+      var stages=[['LV1–2','剪毛赚钱','先卖羊毛，再升等级。绒糖羊可开启礼盒工坊。','market','去集市'],['LV3–5','雇工与搭配','雇工帮你拾毛；薄荷羊加快长毛，蜜桃羊帮助幼羊成长。','upgrade','去升级'],['LV6–8','培育新品种','建种羊牧栏，选两只成年羊，按图鉴配方培育。发现后才能购买。','breeding','去育种'],['经营稳定后','攒够退休金','在账本输入金额存钱，现金会等额减少。存够 1000 万即可退休。','ledger','去账本']];
+      html='<ol class="help-route">'+stages.map(function(s){return '<li><span class="help-level">'+s[0]+'</span><h3>'+s[1]+'</h3><p>'+s[2]+'</p>'+go(s[4],s[3])+'</li>';}).join('')+'</ol>';
     }else if(tab==='breeds'){
-      title='特殊羊怎么用';copy='先升到对应等级 → 花金币解锁品种 → 再花金币买羊仔。只解锁品种，还没有获得羊的效果。';
-      html='<div class="help-breeds">'+Object.keys(meta).map(function(key){var m=meta[key];return '<article><img src="./assets/sheep/young-'+key+'-wool-idle.png" width="56" height="56" alt="'+m.name+'"><div><strong>'+m.name+' · LV'+m.level+'</strong><p>'+esc(m.desc)+'</p><small>'+esc(breedTip(key))+'</small><em>解锁 ¥'+money(m.unlock)+' · 羊仔 ¥'+money(m.price)+'/只</em></div></article>';}).join('')+'</div><div class="help-note">稀有订单条件满足后，羊圈扩容概率 0.6%，LV8 彩虹羊仔 3.15%。彩虹羊不限品种数量，仍受羊圈总容量限制；同场最多一单，领奖后至少再完成 40 单。</div>'+go('去购入羊仔','nursery');
+      copy='基础特殊羊先解锁再购买。育种羊首次必须亲自培育。';
+      html='<div class="help-breeds">'+Object.keys(tips).map(function(key){var m=c.breeds[key];return '<article><img src="./assets/sheep/young-'+key+'-wool-idle.png" width="56" height="56" alt=""><div><strong>'+m.name+' · LV'+m.level+'</strong><p>'+esc(breedTip(key))+'</p></div></article>';}).join('')+'</div><p class="help-start-note">新增 24 种育种羊各有特殊能力。成年后生效，在种羊栏也有效；同品种不叠加。五星最高增加 48% 羊毛和肉量。</p>'+go('查看育种图鉴','breeding');
     }else{
-      title='照着这四步，赚第一笔';copy='羊会自己吃喝、走动。你主要负责补给、剪毛、捡羊毛和卖货。';
-      var steps=[['左草右水，各点一下','先点左侧黄色干草槽，再点右侧蓝色水槽。每次只补一格并扣金币，不用一次加满。'],['等到 100%，点“剪羊毛”','剪毛按钮亮起就能剪，幼羊也能剪。羊毛会掉在草地上，此时还不能卖。'],['点地上的羊毛，把它捡起来','点草地上的奶白色毛团。仓库增加后，集市里才有可卖的羊毛。'],['去“集市”，点“出售羊毛”','在草场下方的功能区选集市，点击出售。金币先进入现金，接着可升级或买羊。']];
-      html='<ol class="help-quick">'+steps.map(function(s,i){return '<li><b>'+ (i+1)+'</b><div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div></li>';}).join('')+'</ol><div class="help-note">新档：第 0 天、300 金币、3 只幼羊。先别把现金全部存退休金，留钱添草加水。</div><button type="button" class="welcome-start" data-action="replay-tutorial">带我操作一遍</button>'+go('看看推荐发育路线','route');
+      copy='遇到问题，展开对应一条就好。';
+      var faq=[['为什么剪完毛还不能卖？','剪下来的毛在草地上，要点毛团拾取。雇工搬回收纳棚后也会入库。'],['怎么育种？','LV6 后先建种羊牧栏。在羊群里送入两只成年羊，再到「育种」选择亲羊和配方。等待完成后领取，亲羊会保留。'],['新品种、星级有什么用？','新羊成年后有各自能力，图鉴可查。培育成功后商店开放购买；两只同品种成年羊可继续提星，每星多 12% 产量，最高五星 +48%。'],['为什么有羊不能卖？','60 日龄才能出栏。正在育种的亲羊会锁定，等培育完成再操作。'],['经营收支和退休金怎么算？','售卖收入先进入现金。升级看累计收入，存退休金则会扣掉同额现金。补给每格随等级为 2/3/6/15/50/150/500/2000 金币，容量也会扩大。'],['稀有订单概率是多少？','先购入星愿羊并完成至少 15 单。满足条件的刷新中，羊圈 +2 为 0.6%；LV8 彩虹羊仔为 3.15%。同场最多一张稀有单，领奖后至少隔 40 单；满圈羊仔会保留。'],['进度怎么保存？','每 12 秒自动保存，也可点草场标题旁的「保存」。退出前留意保存成功提示。'],['白天、季节有什么区别？','白天 48 秒，夜晚 12 秒。每季 30 天：春季成长、夏季长毛、秋季售价各 +6%，冬季正常经营。']];
+      html='<div class="help-faq">'+faq.map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('')+'</div>';
     }
-    if(tab==='breeds'||tab==='route')html+='<div class="help-note"><strong>成年羊还有一条育种路线</strong><p>LV6 后购买种羊牧栏，把成年羊送入独立种羊区。按「羊群 → 品种图鉴」的配方，依次培育 24 种新品种；成功后可在商店购买。两只同品种种羊可继续提星，最高五星；每升一星，羊毛和羊肉产量 +12%，上限 +48%。高星购买和育种费用同步提高，不增加全场光环。</p><p>每季 30 天：春季成长 +6%，夏季长毛 +6%，秋季原料售价 +6%，冬季维持正常经营。</p></div>'+go('去羊群管理','flock');
     return {title:title,copy:copy,html:html};
   }
   root.FarmHelp={render:render,breedTip:breedTip};
