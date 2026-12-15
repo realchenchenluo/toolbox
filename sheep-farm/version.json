@@ -1,7 +1,7 @@
 {
-  "version": "20261130-seasons-15",
-  "sourceCommit": "0df67a7763f64e8e5b12d5ed7f3a38fb216c771d",
-  "artifactSha256": "2793f16225035b35cd13930d26bbac2255c312672081d7c566fc0191fea148d0",
-  "packageFiles": 91,
-  "publishedAt": "2026-11-30T19:09:04+08:00"
+  "version": "20261215-trails-16",
+  "sourceCommit": "cafef7ac2bbb4f8c80d1a772bef95e6e627363d7",
+  "artifactSha256": "f34c2363a10d1798b7dc631725bf28569081dd6e9d9011c0808da21264b41054",
+  "packageFiles": 111,
+  "publishedAt": "2026-12-15T19:24:28+08:00"
 }
