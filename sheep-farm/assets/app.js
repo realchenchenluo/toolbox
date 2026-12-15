@@ -33,12 +33,12 @@
   var upgradeLevels = { capacity: 1, hayBarn: 2, cistern: 2, feeder: 2, worker: 3, wool: 3, shears: 3, clover: 4, meat: 4, growth: 5, boots: 5, basket: 5, merchant: 6, breederPen: 6, shade: 7, workshop: 8 };
   var sheepNames = ['棉花糖', '小麦穗', '云朵', '黑豆', '露珠', '山风', '奶盖', '星星'];
   var tips = [
-    '先补水再剪毛，幸福度高的羊会产出更轻、更值钱的羊毛。',
+    '让草槽和水槽里都有补给。幸福度越高，每次剪下的羊毛越多。',
     '羊毛达到 100% 就能剪，剪完会重新开始生长。',
     '成年羊可以出栏卖肉，留下优秀的羊继续产毛会更划算。',
     '雇工会走到羊毛旁拾取，装满背篓后送回收纳棚。',
     '升级草料仓和蓄水池，每次补充的一格也会变大。',
-    '山谷收购站有原料委托，按订单交货可以多赚一些。'
+    'LV3 起可接原料订单。先看需要多少货，再把剩下的卖给集市。'
   ];
   var upgradeMeta = {
     capacity: { icon: '⌂', name: '羊圈扩建', desc: function (level) { return '基础名额 ' + Math.min(20,6 + level * 2) + ' 只' + (state.contracts.flockBonus ? ' · 订单 +' + state.contracts.flockBonus : ''); }, base: 180, max: 7 },
@@ -903,18 +903,50 @@
     var target = document.querySelector(step === 0 ? state.tutorial.supplies.hay?'.water-station':'.hay-station' : step === 1 ? '[data-action="shear"]' : step === 2 ? '.wool-drop' : '[data-action="sell-wool"]');
     if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({block:'nearest',inline:'nearest'});
   }
-  function helpContext(){return {level:farmLevel(),breeds:breedMeta,levels:levelMeta,workerCost:upgradeMeta.worker.base};}
-  function helpTabs(tab){return '<nav class="help-tabs" aria-label="玩法分类">'+[['quick','四步入门'],['route','发育路线'],['breeds','羊种能力'],['rules','常见问题']].map(function(t){return '<button type="button" data-help-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</nav>';}
+  function helpContext(){return {level:farmLevel(),breeds:breedMeta,levels:levelMeta,workshop:state.workshopUnlocked};}
+  function helpTabs(tab){return '<nav class="help-tabs" aria-label="玩法分类">'+window.FarmHelp.tabs.map(function(t){return '<button type="button" data-help-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</nav>';}
   function openRules(tab) {
     saleModalOpen=false;transferModalOpen=false;
     tab=typeof tab==='string'?tab:'quick';
     var modal = document.getElementById('modal');
-    modalReturnFocus = document.activeElement;
+    var switching=!modal.hidden&&modal.classList.contains&&modal.classList.contains('rules-open');
+    if(!switching)modalReturnFocus=document.querySelector('[data-action="rules"]');
     var content=window.FarmHelp.render(tab,helpContext());
-    setText('modal-kicker','牧场手册');setText('modal-title','玩法说明');setText('modal-copy',content.copy);
+    setText('modal-kicker','牧场手册');setText('modal-title',content.title);setText('modal-copy',content.copy);
     document.getElementById('modal-body').innerHTML=helpTabs(tab)+content.html;
     modal.classList.add('rules-open'); modal.hidden = false;resetModalScroll();
-    var close = modal.querySelector('.modal-close'); if (close && typeof close.focus === 'function') close.focus();
+    var focus=modal.querySelector(switching?'[data-help-tab][aria-pressed="true"]':'.modal-close');
+    if(focus&&focus.focus)focus.focus({preventScroll:true});
+  }
+  function chooseUpgradeGroup(group){
+    activeUpgradeGroup=group;
+    document.querySelectorAll('[data-upgrade-group]').forEach(function(button){
+      button.classList.toggle('active',button.getAttribute('data-upgrade-group')===group);
+    });
+    renderUpgrades();
+  }
+  function followHelp(destination){
+    if(window.FarmHelp.tabs.some(function(t){return t[0]===destination;})){openRules(destination);return;}
+    if(!storageHydrated||cloudBusy){showToast('正在同步存档，请稍后再试。');return;}
+    closeModal();
+    var button=document.querySelector('[data-action="'+destination+'"]');
+    if(['today','cup','rares','map','pals','album','trails','buy'].indexOf(destination)>=0){
+      if(button)button.click();
+      return;
+    }
+    if(destination==='breeding'||destination==='atlas'){
+      activeFlockTab=destination;
+      showPanel('breeding',true);return;
+    }
+    if(destination==='staff'||destination==='pen'){
+      if(farmLevel()<(destination==='pen'?6:3)){showPanel('upgrade',true);return;}
+      chooseUpgradeGroup(destination==='staff'?'staff':'flock');
+      showPanel('upgrade',true);
+      var selected=document.querySelector('[data-upgrade="'+(destination==='staff'?'worker':'breederPen')+'"]');
+      if(selected)selected.scrollIntoView({block:'center',inline:'nearest'});
+      return;
+    }
+    showPanel(destination,true);
   }
   function resetModalScroll() {
     var scroll=document.getElementById('modal-scroll'),body=document.getElementById('modal-body');
@@ -1356,15 +1388,7 @@
     var helpTab=event.target.closest?event.target.closest('[data-help-tab]'):null;
     if(helpTab){openRules(helpTab.getAttribute('data-help-tab'));return;}
     var helpGo=event.target.closest?event.target.closest('[data-help-go]'):null;
-    if(helpGo){
-      var destination=helpGo.getAttribute('data-help-go');
-      if(destination==='route'){openRules('route');return;}
-      closeModal();if(destination==='nursery'){openNursery();return;}
-      var panelName=destination==='staff'||destination==='upgrades'?'upgrade':destination==='orders'?'order':destination;showPanel(panelName);
-      if(destination==='staff'){activeUpgradeGroup='staff';renderUpgrades();}
-      var panel=document.querySelector('[data-panel-view="'+panelName+'"]');
-      if(panel&&panel.scrollIntoView)panel.scrollIntoView({block:'start',inline:'nearest'});return;
-    }
+    if(helpGo){followHelp(helpGo.getAttribute('data-help-go'));return;}
     var quantityButton=event.target.closest?event.target.closest('[data-buy-count]'):null;if(quantityButton){nurseryQuantity=Number(quantityButton.getAttribute('data-buy-count'));var quantityInput=document.getElementById('nursery-quantity');if(quantityInput)quantityInput.value=nurseryQuantity;renderBreeds();return;}
     var actionButton = event.target.closest ? event.target.closest('[data-action]') : null;
     var upgradeButton = event.target.closest ? event.target.closest('[data-upgrade]') : null;
@@ -1425,11 +1449,7 @@
     if(breederAdd&&!breederAdd.disabled){var entering=find(breederAdd.getAttribute('data-breeder-add'));if(entering&&entering.area!=='breeding')moveSheepArea(entering.id);}
     if (flockMove) moveSheepArea(flockMove.getAttribute('data-flock-move'));
     var groupButton = event.target.closest ? event.target.closest('[data-upgrade-group]') : null;
-    if (groupButton) {
-      activeUpgradeGroup = groupButton.getAttribute('data-upgrade-group');
-      document.querySelectorAll('[data-upgrade-group]').forEach(function (button) { button.classList.toggle('active', button === groupButton); });
-      renderUpgrades();
-    }
+    if(groupButton)chooseUpgradeGroup(groupButton.getAttribute('data-upgrade-group'));
     var panelTab = event.target.closest ? event.target.closest('[data-panel-tab]') : null;
     if (panelTab) {
       showPanel(panelTab.getAttribute('data-panel-tab'),!panelTab.classList.contains('control-tab'));
@@ -1446,7 +1466,7 @@
     var modal = document.getElementById('modal'); if (modal.hidden) return;
     if (event.key === 'Escape') { event.preventDefault(); closeModal(); return; }
     if (event.key !== 'Tab') return;
-    var focusable = Array.prototype.slice.call(modal.querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]')).filter(function (node) { return node.offsetParent !== null; });
+    var focusable = Array.prototype.slice.call(modal.querySelectorAll('button:not([disabled]),input:not([disabled]),summary,[tabindex="0"]')).filter(function (node) { return node.offsetParent !== null; });
     if (!focusable.length) return;
     var first = focusable[0], last = focusable[focusable.length - 1], active = document.activeElement;
     if (event.shiftKey && (active === first || focusable.indexOf(active) < 0)) { event.preventDefault(); last.focus(); }

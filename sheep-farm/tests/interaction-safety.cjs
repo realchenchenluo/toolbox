@@ -16,7 +16,7 @@ async function run(){
   assert.equal(s.sheep.length,count+1);assert.equal(s.gold,cash-g.breedMeta.normal.price);
   // Help and hints are read-only; restarting the tutorial resets guidance, never the farm.
   const resources=JSON.stringify({gold:s.gold,sheep:s.sheep,upgrades:s.upgrades,contracts:s.contracts});
-  for(const tab of ['quick','route','breeds','rules'])g.openRules(tab);
+  for(const tab of ['quick','route','valley','breeds','travel','rules'])g.openRules(tab);
   const modalBody=t.nodes.get('modal-body');modalBody._farmPendingHTML='stale sale choices';
   g.openRules('quick');assert.equal(modalBody._farmPendingHTML,null);
   assert.equal(JSON.stringify({gold:s.gold,sheep:s.sheep,upgrades:s.upgrades,contracts:s.contracts}),resources);
@@ -24,6 +24,8 @@ async function run(){
   g.closeModal();g.openRules('route');assert.match(t.nodes.get('modal-body').innerHTML,/先卖羊毛，再升等级/);
   g.openRules('breeds');assert.match(t.nodes.get('modal-body').innerHTML,/新增 24 种育种羊各有特殊能力/);assert.match(t.nodes.get('modal-body').innerHTML,/同品种取最高星/);
   g.openRules('rules');assert.match(t.nodes.get('modal-body').innerHTML,/3.15%/);
+  g.openRules('valley');assert.match(modalBody.innerHTML,/牧羊犬.*黄小鸭.*灰花猫.*雪兔/);
+  g.openRules('travel');assert.match(modalBody.innerHTML,/5000 万.*收下退休生活.*高山羊.*冰川羊.*珊瑚羊/);
   s.contracts.pendingRainbow=1;g.render();g.openNursery();assert.match(t.nodes.get('modal-body').innerHTML,/订单奖励/);g.closeModal();
   // Native read timeouts expose retry, never enable overwriting an unread save.
   const behavior={readHang:true},shared={},read=boot(null,640,400,'timeout-reader',shared,behavior);

@@ -37,7 +37,7 @@
    q.reset(8);document.querySelector('#deposit-amount').value='123';cash=s().gold;action('deposit');assert(s().savings===123&&s().gold===cash-123,'输入金额存退休金');
    action('deposit-all');assert(s().gold===0&&s().savings===cash,'全部存入守恒');s().savings=50000000;q.render();action('retire');assert(s().retirementClaimed,'5000万退休');action('close-modal');
    action('save');await pause();assert(document.querySelector('#save-status').textContent.includes('保存'),'手动存档反馈');
-   for(var tab of ['quick','route','breeds','rules']){action('rules');click('[data-help-tab="'+tab+'"]');assert(document.querySelector('#modal-body').textContent.length>100,'帮助 '+tab);action('close-modal');}
+   for(var tab of ['quick','route','valley','breeds','travel','rules']){action('rules');click('[data-help-tab="'+tab+'"]');assert(document.querySelector('#modal-body').textContent.length>100,'帮助 '+tab);action('close-modal');}
    action('rules');action('replay-tutorial');assert(!s().tutorial.done,'重新体验引导');action('tutorial-go');action('skip-tutorial');assert(s().tutorial.done,'跳过引导');
    q.reset(1);s().tutorial.seen=false;s().tutorial.done=false;action('rules');action('close-modal');
    q.render();assert(getComputedStyle(document.querySelector('#modal')).display==='none','隐藏弹窗不拦截页面');

@@ -11,7 +11,7 @@ for(const [w,h] of (process.env.FARM_URL?[[390,844]]:[[390,844],[1280,850],[320,
  const a=(name)=>p.locator('[data-action="'+name+'"]:visible').first().tap(),v=(op,n)=>p.locator('[data-village="'+op+'"]'+(n===undefined?'':'[data-arg="'+n+'"]')).first().tap();
  async function shot(k){await p.waitForTimeout(180);if(process.env.FARM_SHOTS)await p.screenshot({path:process.env.FARM_SHOTS+'/v17-'+w+'-'+k+'.png'});
  let data=await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('#modal-scroll').scrollWidth-document.querySelector('#modal-scroll').clientWidth,document.querySelector('main').scrollWidth-document.querySelector('main').clientWidth]);assert.ok(data[0]<=w&&data[1]<=3&&data[2]<=3,k+' overflow '+data);}
- await p.goto(url+'?v=20261215-village-17',{waitUntil:'networkidle'});
+ await p.goto(url+'?v=20261215-guide-18',{waitUntil:'networkidle'});
  await a('skip-tutorial');await shot('base');
  await a('today');await shot('event');await a('close-modal');
  await a('map');await shot('home');await v('go','upgrade');
@@ -25,7 +25,7 @@ for(const [w,h] of (process.env.FARM_URL?[[390,844]]:[[390,844],[1280,850],[320,
  await p.locator('.control-tab[data-panel-tab="market"]').tap();
  await p.locator('#next-build').tap();
  await checkUpgrade();
- await p.goto(url+'preview/?tour=1&v=20261215-preview-5',{waitUntil:'networkidle'});
+ await p.goto(url+'preview/?tour=1&v=20261215-preview-6',{waitUntil:'networkidle'});
  await shot('full');await a('cup');await shot('cup');await v('enter');await shot('won');await a('close-modal');
  await a('rares');await shot('rares');await a('close-modal');
  await a('pals');await shot('pals');await v('pal',2);await p.waitForTimeout(70);await v('work',2);
