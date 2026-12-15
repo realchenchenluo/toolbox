@@ -1,7 +1,7 @@
 {
-  "version": "20261215-trails-16",
-  "sourceCommit": "cafef7ac2bbb4f8c80d1a772bef95e6e627363d7",
-  "artifactSha256": "f34c2363a10d1798b7dc631725bf28569081dd6e9d9011c0808da21264b41054",
-  "packageFiles": 111,
-  "publishedAt": "2026-12-15T19:24:28+08:00"
+  "version": "20261215-village-17",
+  "sourceCommit": "a70a03e7ab8981ff1b714569c229c65e8aceb550",
+  "artifactSha256": "5e869d48fdbcea6f1e4ecb544c8c043fe37b7d5b4bf5fc23b7605e857c51ebdf",
+  "packageFiles": 140,
+  "publishedAt": "2026-12-15T22:40:21+08:00"
 }

@@ -6,19 +6,20 @@
   <meta name="theme-color" content="#a4e1fc">
   <link rel="icon" href="./assets/sheep/young-normal-wool-idle.png">
   <title>牧云羊场 · 轻经营模拟器</title>
-  <link rel="stylesheet" href="./assets/style.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/workshop.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/pixel.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/layout.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/farm-items.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/controls.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/progression.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/field-ui.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/season-workshop.css?v=20261215-trails-16">
-  <link rel="stylesheet" href="./assets/valley.css?v=20261215-trails-16">
-  <script src="./assets/viewport-layout.js?v=20261215-trails-16"></script>
+  <link rel="stylesheet" href="./assets/style.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/workshop.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/pixel.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/layout.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/farm-items.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/controls.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/progression.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/field-ui.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/season-workshop.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/valley.css?v=20261215-village-17">
+  <link rel="stylesheet" href="./assets/village.css?v=20261215-village-17">
+  <script src="./assets/viewport-layout.js?v=20261215-village-17"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -62,7 +63,7 @@
 
             <div class="farm-guide"><span class="guide-marker" aria-hidden="true">!</span><div><strong id="guide-title">先添草，再加水</strong><small id="guide-copy">点击两侧槽位补充，羊毛长满后再剪。</small></div><span class="guide-step" id="guide-step">01 / 04</span><div class="tutorial-actions" id="tutorial-actions" hidden><button type="button" data-action="tutorial-go" id="tutorial-go">带我操作</button><button type="button" data-action="skip-tutorial">跳过</button></div></div>
 
-          <div class="valley-view" aria-hidden="true"><i></i></div>
+          <button type="button" class="valley-view" id="village" data-action="map" aria-label="查看牧场建设和旅行地图"><i></i><span class="village-title" id="village-title"></span></button>
           <div class="pasture-scene" id="pasture-scene">
             <span class="field-pal" id="field-pal" aria-hidden="true" hidden></span>
             <div class="night-sky" aria-hidden="true"><span class="night-moon"></span><span class="night-stars"></span></div>
@@ -91,6 +92,12 @@
               <button class="action-button danger" type="button" data-action="butcher"><span class="px-icon icon-meat" aria-hidden="true"></span><span class="action-copy"><strong>成年出栏</strong><small id="butcher-hint">长到 60 日龄可出栏</small></span><b id="butcher-ready">等待长大</b></button>
             </div>
           </div>
+          <nav class="village-dock" aria-label="山谷活动">
+            <button type="button" data-action="today"><img id="news-art" src="./assets/news-8.png" alt=""><span><strong id="news-title">今日来信</strong><small id="news-short">查看来信</small></span></button>
+            <button type="button" data-action="cup"><img src="./assets/news-6.png" alt=""><span><strong>比赛</strong><small id="cup-short"></small></span></button>
+            <button type="button" data-action="pals"><img id="buddy-art" src="./assets/news-7.png" alt=""><span><strong>伙伴</strong><small id="buddy-short"></small></span></button>
+            <button type="button" data-action="rares"><img id="rares-art" src="./assets/news-9.png" alt=""><span><strong>奇遇图鉴</strong><small id="rares-short"></small></span></button>
+          </nav>
         </section>
 
         <aside class="side-column panel-card">
@@ -105,14 +112,26 @@
           </nav>
           <section class="side-view active" data-panel-view="market">
             <section class="panel-card market-card">
-            <header class="panel-header compact"><div><h3>山谷集市</h3></div><span class="market-up">↗ 需求旺</span></header>
-            <div class="market-lines">
-              <div class="market-line wool-offer"><span class="product-icon wool" aria-hidden="true"></span><div class="product-copy"><strong>羊毛</strong><small>品质加成 <span id="wool-quality">+0%</span></small></div><b class="market-price"><span class="price-label">收购价</span><span class="price-number">¥<span id="wool-price">56</span></span><small>/ kg</small></b></div>
-              <div class="market-line meat-offer"><span class="product-icon meat" aria-hidden="true"></span><div class="product-copy"><strong>羊肉</strong><small>冷鲜溢价 <span id="meat-quality">+0%</span></small></div><b class="market-price"><span class="price-label">收购价</span><span class="price-number">¥<span id="meat-price">118</span></span><small>/ kg</small></b></div>
-            </div>
-            <div class="warehouse-row"><span>羊毛库存 <strong id="wool-stock">0.0</strong> kg</span><button type="button" data-action="sell-wool"><span class="px-icon icon-coin" aria-hidden="true"></span><span>出售羊毛<small id="wool-revenue">暂无可售</small></span></button></div>
-            <div class="warehouse-row"><span>羊肉库存 <strong id="meat-stock">0.0</strong> kg</span><button type="button" data-action="sell-meat"><span class="px-icon icon-coin" aria-hidden="true"></span><span>出售羊肉<small id="meat-revenue">暂无可售</small></span></button></div>
+            <header class="stall-header"><h3>山谷集市</h3><button type="button" data-action="today" id="stall-news">今日来信</button></header>
+            <section class="stall-line">
+              <span class="product-icon wool" aria-hidden="true"></span>
+              <div><strong>羊毛</strong> <span class="unit-price">¥<span id="wool-price">56</span> / kg</span>
+                <small>品质加成 <span id="wool-quality">+0%</span></small>
+                <small>库存 <strong id="wool-stock">0.0</strong> kg</small></div>
+              <button type="button" data-action="sell-wool">出售羊毛<small id="wool-revenue">暂无可售</small></button>
             </section>
+            <section class="stall-line">
+              <span class="product-icon meat" aria-hidden="true"></span>
+              <div><strong>羊肉</strong> <span class="unit-price">¥<span id="meat-price">118</span> / kg</span>
+                <small>冷鲜溢价 <span id="meat-quality">+0%</span></small>
+                <small>库存 <strong id="meat-stock">0.0</strong> kg</small></div>
+              <button type="button" data-action="sell-meat">出售羊肉<small id="meat-revenue">暂无可售</small></button>
+            </section>
+            </section>
+            <button class="next-build" type="button" data-panel-tab="upgrade" id="next-build">
+              <span class="v-postcard" id="next-art" aria-hidden="true"></span>
+              <span><strong id="next-building"></strong><small id="next-budget"></small></span><b>›</b>
+            </button>
             <section class="special-feed-panel" id="special-feed-panel" hidden>
               <header><strong>牧场精料</strong><small>限时生效，不叠加 · 先留好日常补给钱</small></header>
               <article><span class="px-icon icon-hay" aria-hidden="true"></span><div><strong>长绒精料</strong><small>全场长毛 +20% · 120 秒</small><em id="wool-feed-time">未使用</em></div><span><b id="wool-feed-price">¥500</b><button type="button" data-feed-kind="wool">购买使用</button></span></article>
@@ -206,21 +225,23 @@
       <div class="save-line"><span><span id="save-status">本机存档</span> · <span id="last-save">尚未保存</span> · <span id="autosave-label">自动存档已开启</span></span><button type="button" class="cloud-save-button" data-action="cloud-save" id="cloud-save-button" hidden><span class="px-icon icon-save" aria-hidden="true"></span>同步云存档</button><span id="tip-text">羊群会自己寻找干草和水槽。</span></div>
     </main>
 
-    <footer class="footer-note"><span>预览版 · v16 · 牧羊小径</span><span>点羊查看状态 · 点击毛团拾取</span></footer>
+    <footer class="footer-note"><span>预览版 · v17 · 山谷来信</span><span>点羊查看状态 · 点击毛团拾取</span></footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modal" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><p class="eyebrow" id="modal-kicker">出栏管理</p><h2 id="modal-title">选择成年羊</h2></div><button class="modal-close" type="button" data-action="close-modal" aria-label="关闭窗口" title="关闭窗口">×</button></header><div class="modal-scroll" id="modal-scroll"><p id="modal-copy">成年后可出栏，获得稳定的羊肉收入。</p><div id="modal-body"></div></div></section></div>
 
-  <script defer src="./assets/cloud-save.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/seasons.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/interactive-grass.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/farm-orders.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/farm-breeding.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/sheep-frames.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/farm-help.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/trails.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/trail-play.js?v=20261215-trails-16"></script>
-  <script defer src="./assets/app.js?v=20261215-trails-16"></script>
+  <script defer src="./assets/cloud-save.js?v=20261215-village-17"></script>
+  <script defer src="./assets/seasons.js?v=20261215-village-17"></script>
+  <script defer src="./assets/interactive-grass.js?v=20261215-village-17"></script>
+  <script defer src="./assets/farm-orders.js?v=20261215-village-17"></script>
+  <script defer src="./assets/farm-breeding.js?v=20261215-village-17"></script>
+  <script defer src="./assets/sheep-frames.js?v=20261215-village-17"></script>
+  <script defer src="./assets/farm-help.js?v=20261215-village-17"></script>
+  <script defer src="./assets/trails.js?v=20261215-village-17"></script>
+  <script defer src="./assets/valley-life.js?v=20261215-village-17"></script>
+  <script defer src="./assets/village-ui.js?v=20261215-village-17"></script>
+  <script defer src="./assets/trail-play.js?v=20261215-village-17"></script>
+  <script defer src="./assets/app.js?v=20261215-village-17"></script>
 </body>
 </html>
