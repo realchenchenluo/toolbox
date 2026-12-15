@@ -1,7 +1,7 @@
 {
-  "version": "20261215-village-17",
-  "sourceCommit": "a70a03e7ab8981ff1b714569c229c65e8aceb550",
-  "artifactSha256": "5e869d48fdbcea6f1e4ecb544c8c043fe37b7d5b4bf5fc23b7605e857c51ebdf",
+  "version": "20261215-guide-18",
+  "sourceCommit": "36d6dbdf663997c0342aab446314b8d0a79ac6da",
+  "artifactSha256": "ed1152a3ad93deab47b557c2926b216b316a8c2c76cfe309676690b8e807399c",
   "packageFiles": 140,
-  "publishedAt": "2026-12-15T22:40:21+08:00"
+  "publishedAt": "2026-12-15T23:23:05+08:00"
 }

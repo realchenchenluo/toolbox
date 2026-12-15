@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#a4e1fc">
   <link rel="icon" href="./assets/sheep/young-normal-wool-idle.png">
   <title>牧云羊场 · 轻经营模拟器</title>
-  <link rel="stylesheet" href="./assets/style.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/workshop.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/pixel.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/layout.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/farm-items.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/controls.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/progression.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/field-ui.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/season-workshop.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/valley.css?v=20261215-village-17">
-  <link rel="stylesheet" href="./assets/village.css?v=20261215-village-17">
-  <script src="./assets/viewport-layout.js?v=20261215-village-17"></script>
+  <link rel="stylesheet" href="./assets/style.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/workshop.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/pixel.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/layout.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/farm-items.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/controls.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/sheep-night.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/progression.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/field-ui.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/ranch-ui.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/season-workshop.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/valley.css?v=20261215-guide-18">
+  <link rel="stylesheet" href="./assets/village.css?v=20261215-guide-18">
+  <script src="./assets/viewport-layout.js?v=20261215-guide-18"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -58,7 +58,7 @@
               <button type="button" data-action="album" title="查看牧场纪念章"><span class="px-icon icon-order" aria-hidden="true"></span>手帐</button>
             </div>
             <div class="weather" hidden><span id="weather-icon">☀</span> <span id="weather-label">白天放牧 · 夜晚休息</span></div>
-            <div class="pasture-tools" aria-label="玩法与存档"><button class="rules-button" type="button" data-action="rules" aria-controls="modal" title="查看四步入门、发育路线与羊种能力"><span aria-hidden="true">?</span>玩法</button><button class="save-button" type="button" data-action="save" title="手动保存；游戏每 12 秒也会自动存档"><span class="px-icon icon-save" aria-hidden="true"></span><span>保存</span></button></div>
+            <div class="pasture-tools" aria-label="玩法与存档"><button class="rules-button" type="button" data-action="rules" aria-controls="modal" title="查看入门、升级、山谷日常、育种、退休和常见问题"><span aria-hidden="true">?</span>玩法</button><button class="save-button" type="button" data-action="save" title="手动保存；游戏每 12 秒也会自动存档"><span class="px-icon icon-save" aria-hidden="true"></span><span>保存</span></button></div>
           </header>
 
             <div class="farm-guide"><span class="guide-marker" aria-hidden="true">!</span><div><strong id="guide-title">先添草，再加水</strong><small id="guide-copy">点击两侧槽位补充，羊毛长满后再剪。</small></div><span class="guide-step" id="guide-step">01 / 04</span><div class="tutorial-actions" id="tutorial-actions" hidden><button type="button" data-action="tutorial-go" id="tutorial-go">带我操作</button><button type="button" data-action="skip-tutorial">跳过</button></div></div>
@@ -225,23 +225,23 @@
       <div class="save-line"><span><span id="save-status">本机存档</span> · <span id="last-save">尚未保存</span> · <span id="autosave-label">自动存档已开启</span></span><button type="button" class="cloud-save-button" data-action="cloud-save" id="cloud-save-button" hidden><span class="px-icon icon-save" aria-hidden="true"></span>同步云存档</button><span id="tip-text">羊群会自己寻找干草和水槽。</span></div>
     </main>
 
-    <footer class="footer-note"><span>预览版 · v17 · 山谷来信</span><span>点羊查看状态 · 点击毛团拾取</span></footer>
+    <footer class="footer-note"><span>预览版 · v18 · 牧场手册</span><span>点羊查看状态 · 点击毛团拾取</span></footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modal" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><div><p class="eyebrow" id="modal-kicker">出栏管理</p><h2 id="modal-title">选择成年羊</h2></div><button class="modal-close" type="button" data-action="close-modal" aria-label="关闭窗口" title="关闭窗口">×</button></header><div class="modal-scroll" id="modal-scroll"><p id="modal-copy">成年后可出栏，获得稳定的羊肉收入。</p><div id="modal-body"></div></div></section></div>
 
-  <script defer src="./assets/cloud-save.js?v=20261215-village-17"></script>
-  <script defer src="./assets/seasons.js?v=20261215-village-17"></script>
-  <script defer src="./assets/interactive-grass.js?v=20261215-village-17"></script>
-  <script defer src="./assets/farm-orders.js?v=20261215-village-17"></script>
-  <script defer src="./assets/farm-breeding.js?v=20261215-village-17"></script>
-  <script defer src="./assets/sheep-frames.js?v=20261215-village-17"></script>
-  <script defer src="./assets/farm-help.js?v=20261215-village-17"></script>
-  <script defer src="./assets/trails.js?v=20261215-village-17"></script>
-  <script defer src="./assets/valley-life.js?v=20261215-village-17"></script>
-  <script defer src="./assets/village-ui.js?v=20261215-village-17"></script>
-  <script defer src="./assets/trail-play.js?v=20261215-village-17"></script>
-  <script defer src="./assets/app.js?v=20261215-village-17"></script>
+  <script defer src="./assets/cloud-save.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/seasons.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/interactive-grass.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/farm-orders.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/farm-breeding.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/sheep-frames.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/farm-help.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/trails.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/valley-life.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/village-ui.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/trail-play.js?v=20261215-guide-18"></script>
+  <script defer src="./assets/app.js?v=20261215-guide-18"></script>
 </body>
 </html>

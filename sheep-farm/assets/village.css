@@ -157,3 +157,35 @@ body.night-mode{background:#284256}
  .village-open .modal-card{animation:open-village .18s ease-out;}
  @keyframes open-village{from{opacity:.2;transform:translateY(8px)}}
 }
+/* Ranch handbook */
+.rules-open .modal-card{height:800px;max-height:100%}
+.rules-open .help-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.rules-open .help-tabs button,.rules-open .help-go{font-size:15px;font-weight:650;min-height:44px;line-height:1.25}
+.rules-open .modal-scroll #modal-copy{line-height:1.5;margin-bottom:10px}
+.rules-open .help-quick li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:13px 0}
+.rules-open .help-quick li>b{width:30px;height:30px;background:#f9e0a8;color:#755023;margin:0}
+.rules-open .modal-scroll :is(.help-quick,.help-route) h3{color:var(--ink);font-size:17px;line-height:1.6;margin:0 0 3px}
+.rules-open .modal-scroll #modal-body p{font-size:15px;color:#4a5b4c;line-height:1.65}
+.rules-open .modal-scroll #modal-body .guide-fine{font-size:13px;text-align:center;margin:6px 0}
+.rules-open .help-start-note{padding:10px 12px;background:#f9ebc9;border-left:4px solid #cc9649;margin:12px 0}
+.rules-open .help-route li{padding:12px 0;border:none;border-bottom:1px solid #dbcbb0;border-radius:0;background:none;margin:0}
+.rules-open .help-route .help-level{display:inline-block;font-size:14px;margin:0 9px 0 0;color:#765428}
+.rules-open .help-route [aria-current] .help-level{background:var(--jade);color:white;padding:0 5px;border-radius:4px}
+.rules-open .help-go{padding:8px 12px;margin-right:6px;border-color:#acc3a1;color:#1a5746;background:#e6efda}
+.rules-open .help-faq details{padding:0}
+.rules-open .help-faq summary{display:flex;align-items:center;gap:9px;font-size:16px;min-height:53px;color:var(--ink);line-height:1.45;padding:10px 0;list-style:none}
+.rules-open .help-faq summary::-webkit-details-marker{display:none}
+.rules-open .help-faq summary::after{content:'＋';margin-left:auto;color:#357760;flex:none}
+.rules-open .help-faq [open] summary::after{content:'−'}
+.rules-open .help-faq details[open]{padding-bottom:14px}
+.rules-open .help-faq p{padding-top:0}
+.rules-open .help-faq .guide-pixel{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;flex:none}
+.rules-open .help-breeds article{align-items:center}
+.rules-open .help-breeds strong{font-size:16px;color:var(--ink)}
+.guide-lands>div{display:grid;grid-template-columns:32% 1fr;gap:2px 10px;margin:12px 0;align-items:center;color:#315742;font-size:15px}
+.guide-lands img{grid-row:span 2;width:100%;height:50px;object-fit:cover;image-rendering:pixelated;border-radius:5px}
+@media(max-height:460px) and (min-width:520px){
+  .rules-open .help-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .rules-open .help-tabs button{font-size:13px}
+  .rules-open .modal-scroll #modal-copy{display:none}
+}
