@@ -6,5 +6,8 @@
 .preview-tool-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-gap:7px; }.preview-tool-grid button { min-height:46px; padding:7px 5px; border:1px solid #a6bb8c; border-radius:5px; background:#dceac8; color:#425f38; font-size:12px; font-weight:700; cursor:pointer; }
 .preview-tools small { display:block; margin-top:10px; color:#7c866e; font-size:11px; line-height:1.7; }.preview-tools a { display:block; margin-top:9px; color:#527a3f; font-size:12px; }
 .preview-tools[open] summary span { transform:rotate(180deg); }
+.preview-tools:not([open]){width:auto;}
+.preview-tools:not([open]) summary{padding-inline:10px;}
+.modal-backdrop:not([hidden]) ~ .preview-tools,.toast.show ~ .preview-tools{display:none;}
 @supports(padding-bottom:env(safe-area-inset-bottom)) { .preview-tools { bottom:calc(10px + env(safe-area-inset-bottom)); } }
 @media(max-height:480px) { .preview-tools-body { max-height:210px; } }

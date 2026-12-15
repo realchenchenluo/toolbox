@@ -6,7 +6,7 @@
   var AUTO_SAVE_INTERVAL = 12000;
   var RETIREMENT_GOAL = 50000000;
   var contractsEngine = window.FarmOrders;
-  var breedingEngine = window.FarmBreeding;
+  var breedingEngine = window.FarmBreeding, life=window.ValleyLife;
   var supplyPrices = [2,3,6,15,50,150,500,2000];
   var supplyScales = [1,1.3,2,3,5,12,30,80];
   function refillPrice() { return supplyPrices[Math.max(0,Math.min(7,state.level-1))]; }
@@ -66,7 +66,7 @@
     meat: { name: '鲜肉礼盒', input: 'meat', amount: 2.5, price: 380, label: '鲜肉礼盒' }
   };
   var defaultState = {
-    trails: window.FarmTrails.normalize(),
+    trails: window.FarmTrails.normalize(), life:life.normalize(),
     calendarVersion: 1, progressionVersion: 1, level: 1, savings: 0, breeds: { normal: true, gift:false, mint: false, peach: false, wish:false, rainbow: false }, breedStars:{}, day: 0, dayPhase: 0, gold: 300, earned: 0, careDone: false, retired: false, retirementClaimed: false, hay: 26, water: 22, wool: 0, meat: 0, happiness: 88, cycle: 0, savedAt: 0,
     upgrades: { capacity: 0, feeder: 0, wool: 0, growth: 0, meat: 0, worker: 0, workshop: 0, boots: 0, basket: 0, hayBarn: 0, cistern: 0, clover: 0, shade: 0, shears: 0, merchant: 0, breederPen: 0 },
     worker: { x: 50, y: 88, mode: 'idle', targetId: '', carry: 0, count: 0, direction: 1, until: 0 }, extraWorkers:[],
@@ -97,13 +97,27 @@
   var grassField = null;
   var modalReturnFocus = null;
   var onboardingOpen = false;
+  var villageIO={
+    state:function(){return state;},esc:esc,label:lambName,art:sheepArtSource,
+    hayCapacity:hayCapacity,waterCapacity:waterCapacity,woolPrice:woolPrice,bookIncome:bookIncome,
+    advanceTutorial:advanceTutorial,free:function(){return capacity()-pastureSheep().length;},
+    adopt:function(variant){addSheep('normal',1,'pasture',variant);},
+    reset:resetModalScroll,list:listHTML,close:closeModal,toast:showToast,
+    save:function(){render();saveState(false);},
+    go:function(name){
+      closeModal();
+      if(name==='trails'){modalReturnFocus=document.querySelector('[data-action="trails"]');trailGame.open();return;}
+      showPanel(name,true);
+    }
+  };
+  var village=window.createVillageUI&&window.createVillageUI(villageIO);
   var selectedLamb='', albumOpen=false;
   var trailGame=window.createTrailGame && window.createTrailGame({
     state:function(){return state;},
     ready:function(){return storageHydrated&&!cloudBusy;},
     reset:resetModalScroll,
     close:closeModal,
-    save:function(){renderKeepsakes();saveState(false);}
+    save:function(){renderKeepsakes();if(village)village.refresh();saveState(false);}
   });
   var saleModalOpen = false, saleSelection = Object.create(null);
   var sheepAnimations = {}, sheepArtCache = {};
@@ -267,6 +281,7 @@
     // Legacy retired saves without a stored amount used the former 100-million goal.
     if (saved.retirementClaimed && saved.savings === undefined) base.savings = 100000000;
     base.retired = base.savings >= RETIREMENT_GOAL;if(!base.retired)base.retirementClaimed=false;
+    base.life=life.normalize(saved.life,base.retired&&base.retirementClaimed);
     Object.keys(breedMeta).forEach(function (key) { base.breeds[key] = key === 'normal' || !!(saved.breeds && saved.breeds[key]); });
     if (Array.isArray(saved.woolDrops)) base.woolDrops = saved.woolDrops.map(function (drop) { return { id: drop.id || 'drop-' + Date.now(), x: Number(drop.x) || 50, y: Number(drop.y) || 50, amount: Number(drop.amount) || .8 }; });
     if (saved.boxes) Object.keys(base.boxes).forEach(function (key) { if (saved.boxes[key] !== undefined) base.boxes[key] = Number(saved.boxes[key]) || 0; });
@@ -299,6 +314,14 @@
       if(breedingEngine.isSpecial(breed)){base.breeds[breed]=true;base.breedStars[breed]=Math.max(base.breedStars[breed]||0,star);}
       return { id: sheep.id || 's' + (index + 1), breed: breed, star:star,area:sheep.area==='breeding'?'breeding':'pasture',name: sheep.name || sheepNames[index % sheepNames.length], age: Math.max(0, Number(sheep.age) || 0), hunger: Number(sheep.hunger) || 0, thirst: Number(sheep.thirst) || 0, wool: Number(sheep.wool) || 0, zone: Number(sheep.zone) || (index % 4), x: Math.max(13, Math.min(87, Number(sheep.x) || pos.x)), y: Math.max(18, Math.min(78, Number(sheep.y) || pos.y)), direction: Number(sheep.direction) < 0 ? -1 : 1, action: 'idle', actionUntil: 0 };
     });
+    base.sheep.forEach(function(a,i){
+      a.variant=life.valid(saved.sheep[i].variant);
+      life.remember(base,a.variant);
+    });
+    ['active','pending'].forEach(function(k){
+      if(base.breeding[k])base.breeding[k].variant=life.valid(saved.breeding[k].variant);
+    });
+    if(base.breeding.pending)life.remember(base,base.breeding.pending.variant);
     base.upgrades.breederPen=Math.max(0,Math.min(3,Math.floor(base.upgrades.breederPen||0)));
     if(base.breeding.pending){var pending=base.breeding.pending;base.breeds[pending.breed]=true;base.breedStars[pending.breed]=Math.max(base.breedStars[pending.breed]||0,pending.star);}
     if(base.breeding.active){var active=base.breeding.active;active.total=Math.max(1,Math.min(active.total,breedingEngine.incubationTicks(breedingEngine.byId[active.breed])));active.ticks=Math.min(active.total,active.ticks);if(active.parents.length!==2||active.parents[0]===active.parents[1]||!active.parents.every(function(id){return base.sheep.some(function(s){return s.id===id&&s.area==='breeding'&&s.age>=60;});}))base.breeding.active=null;}
@@ -392,9 +415,10 @@
     state.retired = true; state.retirementClaimed = true; saveState(false);
     var modal = document.getElementById('modal');
     document.getElementById('modal-kicker').textContent = '五千万退休计划';
-    document.getElementById('modal-title').textContent = '羊场交给下一代';
-    document.getElementById('modal-copy').textContent = '你带着攒下的积蓄退休，故事停在自己亲手经营好的牧场。';
-    document.getElementById('modal-body').innerHTML = '<div class="retirement-ending"><span class="ending-sheep">♧</span><strong>¥' + formatIncome(state.savings) + '</strong><small>这座羊场，会记得你回来过。</small></div>';
+    document.getElementById('modal-title').textContent = '退休啦，带羊群去旅行';
+    document.getElementById('modal-copy').textContent = '高山、雪山和海岛牧场已开放。带上原来的羊群，收集各地特产，领养当地的小羊。';
+    document.getElementById('modal-body').innerHTML = '<div class="retirement-ending"><span class="ending-sheep">♧</span><strong>¥' + formatIncome(state.savings) + '</strong></div><button type="button" class="v-primary" data-action="map">打开旅行地图</button>';
+    render();
     modal.hidden = false;resetModalScroll();
   }
   function capacity() { return Math.min(20,6+state.upgrades.capacity*2)+state.contracts.flockBonus; }
@@ -468,6 +492,7 @@
   function render() {
     renderClock();
     renderKeepsakes();
+    if(village)village.refresh();
     setText('weather-icon', isNight() ? '☾' : '☀');
     if (document.body && document.body.classList) document.body.classList.toggle('night-mode', isNight());
     if(document.body&&document.body.classList){['spring','summer','autumn','winter'].forEach(function(name,i){document.body.classList.toggle('season-'+name,seasonInfo().index===i);var scene=document.getElementById('pasture-scene');if(scene&&seasonInfo().index===i)scene.setAttribute('data-season',name);});}
@@ -479,7 +504,7 @@
     setText('happiness-value', Math.round(state.happiness) + '%');
     renderSupplies();
     setText('wool-stock', number(state.wool, 1)); setText('meat-stock', number(state.meat, 1)); setText('wool-price', woolPrice()); setText('meat-price', meatPrice());
-    setText('wool-quality', '+' + (state.upgrades.wool * 10) + '%'); setText('meat-quality', '+' + (state.upgrades.meat * 15) + '%'); setText('farm-level', farmLevel());
+    setText('wool-quality', '+' + (state.upgrades.wool * 12.5) + '%'); setText('meat-quality', '+' + (state.upgrades.meat * 15) + '%'); setText('farm-level', farmLevel());
     setText('shear-ready', readySheep().length + ' 只可剪'); setText('butcher-ready', readyAdults().length + ' 只可出栏');
     setText('last-save', state.savedAt ? relativeSave(state.savedAt) : '尚未保存'); setText('save-status', saveStatus);
     var progress = Math.min(100, Math.max(0, state.savings / RETIREMENT_GOAL * 100));
@@ -549,13 +574,17 @@
     resetModalScroll();renderKeepsakes();modal.hidden=false;
     modal.querySelector('.modal-close').focus({preventScroll:true});
   }
+  function lambName(sheep){
+    var rare=life.mutations[life.valid(sheep.variant)];
+    return rare?rare[0]:breedMeta[sheep.breed||'normal'].name;
+  }
   function renderLamb(){
     var sheep=find(selectedLamb);
     if(!sheep){closeModal();return;}
     var log=state.trails,today=log.last===state.day&&log.greeted.indexOf(sheep.id)>=0;
     var breed=breedMeta[sheep.breed],status=isAdult(sheep)?'成年':'幼羊';
-    setText('modal-title',breed.name+' · '+Math.floor(sheep.age)+' 日龄');
-    setText('modal-copy',status+'  ★'+sheep.star+'    '+window.FarmHelp.breedTip(sheep.breed,sheep.star));
+    setText('modal-title',lambName(sheep)+' · '+Math.floor(sheep.age)+' 日龄');
+    setText('modal-copy',(sheep.variant?'原种 '+breed.name+' · 比赛 +5 分。':'')+status+'  ★'+sheep.star+'    '+window.FarmHelp.breedTip(sheep.breed,sheep.star));
     var stats=[['羊毛',sheep.wool],['饱腹',sheep.hunger],['饮水',sheep.thirst]];
     var html='<div class="lamb-profile"><div class="lamb-photo"><img alt="" src="'+esc(sheepArtSource(sheep))+'">'+(today?'<b>♥</b>':'')+'</div><div>'+
       stats.map(function(m){var n=Math.floor(Math.min(100,Math.max(0,m[1])));return '<div class="lamb-stat">'+m[0]+'<strong>'+n+'%</strong><i><b style="width:'+n+'%"></b></i></div>';}).join('')+
@@ -611,6 +640,7 @@
     else if (state.wool > 0 || state.meat > 0) { step = 4; title = '仓库有货，去集市出售'; copy = '收入进入钱包；可用于升级、购买羊仔或存入退休金。'; }
     else if (state.careDone || state.cycle > 0) { step = 2; title = '羊毛正在生长 · ' + Math.floor(nextWool) + '%'; copy = '羊会自己寻找草和水。'; }
     if(step===2&&!ready&&state.breeding.pending)title='育种棚的小羊等你领回';
+    else if(step===4&&state.wool>=1&&life.event(state)===2&&state.life.acted!==state.day)title='织坊高价收毛 · 点下方「高价收购」';
     else if(step===2&&!ready&&state.level<levelMeta.length&&state.gold>=levelMeta[state.level].cost&&state.earned>=levelMeta[state.level].income)title='可以升到 LV'+(state.level+1)+' 了';
     if (loading) { title = '正在读取你的羊场'; copy = '读取完成后开始经营，避免覆盖已有进度。'; }
     setText('guide-title', title); setText('guide-copy', copy); setText('guide-step', '0' + step + ' / 04');
@@ -632,7 +662,7 @@
     var frame = pose === 'idle' || pose === 'sit' ? (elapsed % 4200 >= 4060 ? 1 : 0) : Math.floor(elapsed / sequence[1]) % sequence[0];
     return key + '-' + frame + '.png';
   }
-  function sheepArtSource(sheep,time) {var path=sheepImage(sheep,time);return window.FarmSheepFrames ? window.FarmSheepFrames.resolve(path) : path;}
+  function sheepArtSource(sheep,time) {var path=sheepImage(sheep,time);return window.FarmSheepFrames ? window.FarmSheepFrames.resolve(path,sheep.variant) : path;}
   function preloadSheepArt(sheep) {
     var prefix = sheepArtPrefix(sheep);
     if(window.FarmSheepFrames){window.FarmSheepFrames.preload(prefix);return;}
@@ -671,7 +701,7 @@
       if(!node){node=document.createElement('div');node.setAttribute('data-sheep-id',sheep.id);node.innerHTML='<span class="sheep-emoji" aria-hidden="true"><img class="sheep-art" width="52" height="52" alt="" draggable="false"></span><span class="sleep-z" aria-hidden="true">💤</span>';field.appendChild(node);}
       node.setAttribute('role','button');
       node.setAttribute('tabindex','0');
-      node.setAttribute('aria-label',breedMeta[sheep.breed||'normal'].name+'，羊毛 '+Math.floor(sheep.wool)+'%');
+      node.setAttribute('aria-label',lambName(sheep)+'，羊毛 '+Math.floor(sheep.wool)+'%');
       node.className=sheepClass(sheep);node.style.left=sheep.x.toFixed(2)+'%';node.style.top=sheep.y.toFixed(2)+'%';node.style.zIndex=Math.round(sheep.y*height/100+sheepFeet(sheep)-1);node.style.setProperty('--flip',sheep.direction);
       var img=node.querySelector('.sheep-art'),src=sheepArtSource(sheep);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
     });
@@ -691,7 +721,7 @@
       var ageLabel = isAdult(sheep) ? '成年 · ' + Math.floor(sheep.age) + ' 日龄' : '幼羊 · ' + Math.floor(sheep.age) + ' 日龄';
       var parent=isActiveBreedingParent(sheep.id),area=sheep.area==='breeding'?'种羊棚':'羊群';
       var action=isAdult(sheep)?parent?'<span class="row-tag breeding-lock">培育中</span>':'<button class="area-toggle" type="button" data-flock-move="'+sheep.id+'">'+(sheep.area==='breeding'?'移回羊群':'送入种羊棚')+'</button>':'';
-      return '<div class="sheep-row"><span class="row-avatar"><img class="flock-portrait" src="' + sheepArtSource(sheep) + '" alt=""></span><div><span class="row-name">' + breedMeta[sheep.breed || 'normal'].name + (sheep.star>1?' · ★'+sheep.star:'') + ' #' + (index + 1) + '</span><span class="row-meta">' + area+' · '+ageLabel + ' · 饱腹 ' + Math.round(sheep.hunger) + '%</span></div><div class="meter"><span style="width:' + Math.min(100, sheep.wool) + '%"></span></div>' + status+action+'</div>';
+      return '<div class="sheep-row"><span class="row-avatar"><img class="flock-portrait" src="' + sheepArtSource(sheep) + '" alt=""></span><div><span class="row-name">' + lambName(sheep) + (sheep.star>1?' · ★'+sheep.star:'') + ' #' + (index + 1) + '</span><span class="row-meta">' + area+' · '+ageLabel + ' · 饱腹 ' + Math.round(sheep.hunger) + '%</span></div><div class="meter"><span style="width:' + Math.min(100, sheep.wool) + '%"></span></div>' + status+action+'</div>';
     }).join('');
     listHTML(table,html);
   }
@@ -711,6 +741,13 @@
   }
   function renderProgression() {
     var next = levelMeta[farmLevel()], loading = platformStorage && !storageHydrated;
+    document.getElementById('next-build').hidden=!next;
+    if(next){
+      var incomeLeft=Math.max(0,next.income-Math.floor(state.earned)),short=Math.max(0,next.cost-Math.floor(state.gold));
+      document.getElementById('next-art').setAttribute('data-stage',farmLevel()+1);
+      setText('next-building','LV'+(farmLevel()+1)+' · '+life.buildings[farmLevel()]);
+      setText('next-budget',(incomeLeft?'还需收入 ¥'+gold(incomeLeft):'收入已达标')+(short?' · 还缺 ¥'+gold(short)+' 现金':' · ¥'+gold(next.cost)+' 升级'));
+    }
     setText('current-level', 'LV' + farmLevel());
     setText('level-next-title', next ? '下一等级 · LV' + (farmLevel() + 1) : '牧场已达最高等级');
     setText('level-next-copy', next ? '开放：' + next.opens : '全部成长路线已开放，继续经营攒退休金。');
@@ -782,6 +819,8 @@
       if(pending){var meta=breedMeta[pending.breed];markup+='<div class="breeding-result"><span class="breed-star">★'+pending.star+'</span><div><strong>'+meta.name+' 培育成功</strong><p>'+breedingEngine.abilityText(breedingEngine.byId[pending.breed],pending.star)+'</p><small>产毛 ×'+(meta.wool*breedingEngine.starYield(pending.star)).toFixed(2)+' · 羊肉 ×'+(meta.meat*breedingEngine.starYield(pending.star)).toFixed(2)+' · 已加入羊种商店</small></div><button type="button" class="pixel-primary" data-action="claim-bred" '+(pastureSheep().length>=capacity()?'disabled':'')+'>领回羊群</button></div>';}
       if(space<=0&&state.upgrades.breederPen>0)markup+='<p class="breeding-note">'+(state.upgrades.breederPen<3?'种羊棚已满；升级牧栏可增加 2 个位置，最高 6 只。':'6 个种羊位已满，可把空闲种羊移回羊群。')+'</p>';
     }
+    if(farmLevel()>=6&&!active&&!pending)markup='<div class="breed-odds">本次变异率 '+life.rate(state)+'% · 已连续 '+state.life.misses+' 次未变异 <button type="button" data-action="rares">图鉴 ↗</button></div>'+markup;
+    if(pending&&pending.variant)markup='<div class="rare-birth">发现 '+lambName(pending)+'！保留 '+breedMeta[pending.breed].name+' 的能力</div>'+markup;
     listHTML(panel,markup);
     var parentA=document.getElementById('breeder-parent-a'),parentB=document.getElementById('breeder-parent-b'),targetSelect=document.getElementById('breeding-target');
     if(parentA)parentA.value=breedingSelection.parentA;if(parentB)parentB.value=breedingSelection.parentB;if(targetSelect)targetSelect.value=breedingSelection.breed;
@@ -844,7 +883,7 @@
     setText('tutorial-go',step === 3 ? '去卖羊毛' : '带我操作');
     document.querySelectorAll('.wool-drop').forEach(function(n){n.classList.toggle('tutorial-focus',step===2);});
   }
-  function showPanel(name) {
+  function showPanel(name,reveal) {
     var grid=document.querySelector('.game-grid');if(grid)grid.classList.toggle('workshop-open',name==='workshop');
     var nextView=document.querySelector('[data-panel-view="'+name+'"]');if(nextView)nextView.scrollTop=0;
     document.querySelectorAll('[data-panel-tab]').forEach(function (tab) {tab.classList.toggle('active',tab.getAttribute('data-panel-tab') === name);});
@@ -853,6 +892,10 @@
       document.querySelectorAll('[data-flock-tab]').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-flock-tab')===activeFlockTab);});
       document.querySelectorAll('[data-flock-view]').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-flock-view')===activeFlockTab);});
       if(activeFlockTab==='atlas')renderBreedAtlas();else renderBreedingYard();
+    }
+    if(reveal){
+      var tabs=document.querySelector('.control-tabs');
+      if(tabs&&tabs.scrollIntoView)tabs.scrollIntoView({block:'start',inline:'nearest'});
     }
   }
   function pointTutorial() {
@@ -881,6 +924,7 @@
   }
   function closeModal() {
     var modal = document.getElementById('modal'); modal.hidden = true; modal.classList.remove('rules-open');
+    if(village)village.close();
     if(trailGame)trailGame.close();
     selectedLamb='';albumOpen=false;modal.classList.remove('album-open');
     modal.classList.remove('sale-open');saleModalOpen=false;transferModalOpen=false;saleSelection=Object.create(null);
@@ -972,9 +1016,10 @@
     advanceTutorial(1);
     render(); saveState(false); showToast('剪下 ' + number(amount, 1) + ' kg 羊毛，掉在草地上，点击羊毛拾取。');
   }
-  function addSheep(key,star,area) {
+  function addSheep(key,star,area,variant) {
     var index = state.sheep.length, spawnX = 28 + Math.random() * 42, spawnY = 25 + Math.random() * 42;
     state.sheep.push({ id: 's' + Date.now() + '-' + (++sheepSequence), breed: key, star:Math.max(1,Math.min(5,Math.floor(Number(star)||1))),area:area==='breeding'?'breeding':'pasture',name: sheepNames[index % sheepNames.length], age: 0, hunger: 100, thirst: 100, wool: 0, zone: index % 4, x: spawnX, y: spawnY, tx: spawnX, ty: spawnY, direction: 1, action: 'idle', actionUntil: 0 });
+    if(life.valid(variant))state.sheep[index].variant=variant;
   }
   function moveSheepArea(id){
     var sheep=find(id);if(!sheep||!isAdult(sheep)||isActiveBreedingParent(id))return false;
@@ -995,18 +1040,20 @@
     if(state.breeding.active||state.breeding.pending){showToast('先完成当前培育，再开始下一组配方。');return false;}
     var star=breedingEngine.offspringStar(a.star,b.star),cost=breedingFee(species,a,b),ticks=Math.max(1,Math.ceil(breedingEngine.incubationTicks(species)/(1+abilities().breedSpeed)));
     if(state.gold<cost){showToast('本次育种需要 ¥'+gold(cost)+'，先经营积累一些金币。');return false;}
-    state.gold-=cost;state.breeding.active={breed:species.id,star:star,ticks:ticks,total:ticks,parents:[a.id,b.id]};
+    state.gold-=cost;state.breeding.active={breed:species.id,star:star,ticks:ticks,total:ticks,parents:[a.id,b.id],variant:life.roll(state,Math.random)};
     render();saveState(false);showToast('开始培育 '+species.name+'，种羊不会消耗，约 '+ticks*4+' 秒后完成。');return true;
   }
   function finishBreeding(){
     var active=state.breeding.active;if(!active)return;
     state.breeding.pending={breed:active.breed,star:active.star};state.breeding.active=null;state.breeds[state.breeding.pending.breed]=true;state.breedStars[state.breeding.pending.breed]=Math.max(state.breedStars[state.breeding.pending.breed]||0,state.breeding.pending.star);
-    render();saveState(false);showToast(breedMeta[state.breeding.pending.breed].name+' 培育成功 · ★'+state.breeding.pending.star+'，已收录图鉴并开放购买。');
+    state.breeding.pending.variant=life.valid(active.variant);
+    life.remember(state,active.variant);
+    render();saveState(false);showToast(lambName(state.breeding.pending)+' ★'+active.star+(active.variant?' · 发现稀有花色！':' 培育成功，已开放购买。'));
   }
   function claimBredSheep(){
     var pending=state.breeding.pending;if(!pending)return false;
     if(pastureSheep().length>=capacity()){showToast('羊圈已满，腾出位置后再领回新品种。');return false;}
-    addSheep(pending.breed,pending.star,'pasture');state.breeding.pending=null;state.happiness=Math.min(100,state.happiness+2);render();saveState(false);showToast(breedMeta[pending.breed].name+' ★'+pending.star+' 已加入羊群。');return true;
+    addSheep(pending.breed,pending.star,'pasture',pending.variant);state.breeding.pending=null;state.happiness=Math.min(100,state.happiness+2);render();saveState(false);showToast(lambName(pending)+' ★'+pending.star+' 已加入羊群。');return true;
   }
   function breedPurchasePrice(key){var meta=breedMeta[key];return meta?Math.round(meta.price*(meta.special?1+(Math.max(1,state.breedStars[key]||1)-1)*.35:1)):0;}
   function buyQuote(key,quantity){
@@ -1081,7 +1128,7 @@
     var adults=readyAdults().filter(function(s){return !isActiveBreedingParent(s.id);});
     Object.keys(saleSelection).forEach(function(id){if(!adults.some(function(s){return s.id===id;}))delete saleSelection[id];});
     var chosen=adults.filter(function(x){return saleSelection[x.id];}),totalCash=0,totalMeat=0;chosen.forEach(function(x){totalCash+=liveSheepPrice(x);totalMeat+=meatYield(x);});var quote='已选 '+chosen.length+' 只 · 卖活羊 ¥'+gold(totalCash)+' / 换羊肉 '+number(totalMeat,1)+' kg';
-    var saleHTML='<div class="sale-tools"><span>可出栏 '+adults.length+' 只</span><button type="button" data-action="sale-select-all">全选 / 取消</button></div><p class="sale-selection-quote" id="sale-selection-quote">'+quote+'</p><div class="sale-flock-list">'+adults.map(function(sheep,index){return '<label class="sale-sheep"><input type="checkbox" data-sale-id="'+esc(sheep.id)+'"'+(saleSelection[sheep.id]?' checked':'')+'><img src="'+sheepArtSource(sheep)+'" alt=""><span><strong>'+breedMeta[sheep.breed||'normal'].name+' #'+(index+1)+'</strong><small>'+Math.floor(sheep.age)+' 日龄 · 肉品 '+number(meatYield(sheep),1)+' kg</small></span><b>¥'+gold(liveSheepPrice(sheep))+'</b></label>';}).join('')+'</div><div class="sale-summary"><p id="sale-total">'+quote+'</p><div><button type="button" data-action="sale-live-selected" '+(chosen.length?'':'disabled')+'>卖出 · ¥'+gold(totalCash)+'</button><button type="button" data-action="sale-meat-selected" '+(chosen.length?'':'disabled')+'>换肉 · '+number(totalMeat,1)+' kg</button></div><small>薄荷羊、蜜桃羊离场后，其加成也会减少。</small></div>';
+    var saleHTML='<div class="sale-tools"><span>可出栏 '+adults.length+' 只</span><button type="button" data-action="sale-select-all">全选 / 取消</button></div><p class="sale-selection-quote" id="sale-selection-quote">'+quote+'</p><div class="sale-flock-list">'+adults.map(function(sheep,index){return '<label class="sale-sheep"><input type="checkbox" data-sale-id="'+esc(sheep.id)+'"'+(saleSelection[sheep.id]?' checked':'')+'><img src="'+sheepArtSource(sheep)+'" alt=""><span><strong>'+lambName(sheep)+' #'+(index+1)+'</strong><small>'+Math.floor(sheep.age)+' 日龄 · 肉品 '+number(meatYield(sheep),1)+' kg</small></span><b>¥'+gold(liveSheepPrice(sheep))+'</b></label>';}).join('')+'</div><div class="sale-summary"><p id="sale-total">'+quote+'</p><div><button type="button" data-action="sale-live-selected" '+(chosen.length?'':'disabled')+'>卖出 · ¥'+gold(totalCash)+'</button><button type="button" data-action="sale-meat-selected" '+(chosen.length?'':'disabled')+'>换肉 · '+number(totalMeat,1)+' kg</button></div><small>薄荷羊、蜜桃羊离场后，其加成也会减少。</small></div>';
     listHTML(document.getElementById('modal-body'),saleHTML);
     renderSaleSummary();
   }
@@ -1287,6 +1334,11 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden)releaseControls();});
   var lastPaidAction='',lastPaidAt=0;
   document.addEventListener('click', function (event) {
+    var vButton=event.target.closest?event.target.closest('[data-village]'):null;
+    if(vButton&&village){
+      if(!storageHydrated||cloudBusy){showToast('正在同步存档，请稍候。');return;}
+      village.act(vButton);return;
+    }
     var trim=event.target.closest?event.target.closest('[data-trim-choice]'):null;
     if(trim&&albumOpen&&storageHydrated&&!cloudBusy){
       var choice=Number(trim.getAttribute('data-trim-choice'));
@@ -1340,6 +1392,10 @@
     if(paidKey){if(lastPaidAction===paidKey&&Date.now()-lastPaidAt<300)return;lastPaidAction=paidKey;lastPaidAt=Date.now();}
     if (actionButton) {
       var action = actionButton.getAttribute('data-action');
+      if(village&&['today','cup','map','pals','rares'].indexOf(action)>=0){
+        if(document.getElementById('modal').hidden)modalReturnFocus=actionButton;
+        village.open(action);return;
+      }
       if(action==='trails'&&trailGame){modalReturnFocus=actionButton;trailGame.open();return;}
       if(action==='album'){openAlbum(actionButton);return;}
       if(action==='greet'){greet();return;}
@@ -1376,7 +1432,7 @@
     }
     var panelTab = event.target.closest ? event.target.closest('[data-panel-tab]') : null;
     if (panelTab) {
-      showPanel(panelTab.getAttribute('data-panel-tab'));
+      showPanel(panelTab.getAttribute('data-panel-tab'),!panelTab.classList.contains('control-tab'));
     }
     var recipeButton = event.target.closest ? event.target.closest('[data-recipe]') : null;
     if (recipeButton) chooseRecipe(recipeButton.getAttribute('data-recipe'));
@@ -1401,7 +1457,11 @@
     state.sheep.forEach(function (sheep) { sheep.tx = undefined; sheep.actionUntil = 0; sheep.action = 'idle'; sheep.actionTarget = ''; sheep.troughSlot = null; });
   });
   if (typeof window.createFarmGrassField === 'function') grassField = window.createFarmGrassField({ field:document.getElementById('sheep-field'), scene:document.getElementById('pasture-scene'), getActors:grassActors });
-  if(window.FarmSheepFrames)window.FarmSheepFrames.onReady=function(){if(activeFlockTab==='atlas')renderBreedAtlas();renderBreeds();};
+  if(window.FarmSheepFrames)window.FarmSheepFrames.onReady=function(){
+    if(activeFlockTab==='atlas')renderBreedAtlas();
+    if(village)village.updatePortraits();
+    renderBreeds();
+  };
   render(); hydratePlatformState(); setInterval(tick, 4000); setInterval(autoSave, AUTO_SAVE_INTERVAL); setInterval(animateSheep, 260); setInterval(animateSheepFrames, 80); setInterval(renderClock, 250);
   if (document.addEventListener) document.addEventListener('visibilitychange', handleVisibilityChange);
   if (window.addEventListener) { window.addEventListener('pagehide', saveOnLifecycle); window.addEventListener('beforeunload', saveOnLifecycle); }

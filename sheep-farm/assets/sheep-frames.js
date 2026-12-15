@@ -4,7 +4,7 @@
   var rows = {idle:[0,2],walk:[1,4],sit:[2,2],eat:[3,3],drink:[4,3],lie:[5,2],sleep:[6,2]};
   var cache = Object.create(null);
   function hexColor(value){var m=/^#?([0-9a-f]{6})$/i.exec(value||'');return m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16)]:null;}
-  function recolor(ctx,palette){
+  function recolor(ctx,palette,variant){
     var imageData=ctx.getImageData(0,0,32,32),data=imageData.data,target=hexColor(palette);
     if(!target)return;
     for(var i=0;i<data.length;i+=4){
@@ -13,11 +13,20 @@
       if(avg<145||max-min>46||r-g>37||g-b>42)continue;
       var shade=Math.max(.62,Math.min(1.12,avg/224));
       data[i]=Math.round(target[0]*shade);data[i+1]=Math.round(target[1]*shade);data[i+2]=Math.round(target[2]*shade);
+      if(variant){
+        var x=(i/4)%32,y=Math.floor(i/128);
+        var mark=(x+3*y)%11===0;
+        if(variant==='celestial'||variant==='myth')mark=(x*3+y*7)%19===0;
+        if(variant==='tide'||variant==='reed')mark=(y+Math.floor(x/3)%2)%5===0;
+        if(variant==='prism'||variant==='glacier')mark=(x+y)%6===0;
+        if(variant==='blossom'||variant==='chestnut')mark=(x%6===2||x%6===3)&&y%5<=1;
+        if(mark){data[i]=255;data[i+1]=variant==='blossom'?202:248;data[i+2]=variant==='myth'||variant==='gold'?137:222;}
+      }
     }
     ctx.putImageData(imageData,0,0);
   }
-  function load(prefix,palette) {
-    var cacheKey=prefix+'|'+(palette||'');
+  function load(prefix,palette,variant) {
+    var cacheKey=prefix+'|'+(palette||'')+'|'+(variant||'');
     if (cache[cacheKey]) return cache[cacheKey];
     var entry = cache[cacheKey] = {frames:Object.create(null),status:'loading'};
     var image = document.createElement('img');
@@ -32,7 +41,7 @@
           for(var frame=0;frame<row[1];frame+=1){
             context.clearRect(0,0,32,32);
             context.drawImage(image,frame*32,row[0]*32,32,32,0,0,32,32);
-            if(palette)recolor(context,palette);
+            if(palette)recolor(context,palette,variant);
             entry.frames[pose+'-'+frame]=canvas.toDataURL('image/png');
           }
         });
@@ -45,10 +54,15 @@
     image.src=prefix+'-sequence.png';
     return entry;
   }
-  function resolve(path) {
+  function resolve(path,variant) {
     var match=/^(\.\/assets\/sheep\/(young|adult)-([a-z][a-z0-9-]*)-(wool|shorn))-(idle|walk|sit|eat|drink|lie|sleep)-([0-3])\.png$/.exec(path);
     if(!match)return path;
     var base=match[1],pose=match[5],frame=match[6],breed=match[3],isBase=['normal','gift','mint','peach','wish','rainbow'].indexOf(breed)>=0;
+    if(match[4]==='wool'&&root.ValleyLife&&root.ValleyLife.valid(variant)){
+      base='./assets/sheep/'+match[2]+'-normal-wool';
+      var rare=load(base,root.ValleyLife.mutations[variant][1],variant);
+      return rare.frames[pose+'-'+frame]||base+'-idle.png';
+    }
     if(!isBase){
       var species=root.FarmBreeding&&root.FarmBreeding.byId[breed];
       if(!species)return path;

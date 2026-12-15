@@ -22,6 +22,25 @@
         ctx.fillStyle=theme.colors[i%3];ctx.fillRect(Math.round(x),Math.round(y),name==='winter'?1:2,1);if(name==='autumn')ctx.fillRect(Math.round(x)+1,Math.round(y)-1,1,1);
       }
     }
+    var weather=scene.getAttribute('data-weather');
+    if(weather==='1'){
+      ctx.fillStyle='#b6e7ff';ctx.globalAlpha=.64;
+      for(var j=0;j<36;j++){
+        var rx=Math.floor((j*31+width-(time*.013%width))%width);
+        var ry=Math.floor((j*19+time*.073)%height);
+        ctx.fillRect(rx,ry,1,3);ctx.fillRect(rx-1,ry+3,1,2);
+      }
+    }
+    if(weather==='4'&&night){
+      for(var k=0;k<4;k++){
+        var progress=((time+k*850)%3200)/950;
+        if(progress>1)continue;
+        for(var p=0;p<11;p++){
+          ctx.globalAlpha=(1-p/11)*.92;ctx.fillStyle=p?'#fdd180':'#ffffde';
+          ctx.fillRect(Math.floor((.27+k*.2)*width-progress*45+p*2),Math.floor(4+progress*height*.7-p),p?2:3,p?1:3);
+        }
+      }
+    }
     ctx.globalAlpha=1;
   }
   function loop(time){frame=0;if(paused||document.hidden)return;if(time-last>50){last=time;paint(time);}frame=root.requestAnimationFrame(loop);}

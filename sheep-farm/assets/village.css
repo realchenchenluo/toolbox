@@ -1,0 +1,159 @@
+/* A continuous pasture, a short tool shelf, and a separate village noticeboard. */
+:root {--vground:url('./home-spring.png');--town:url('./town-1.png');--pine:#185747;--wood:#8b5027;--paper:#fff7df;}
+.season-summer{--vground:url('./home-summer.png')}
+.season-autumn{--vground:url('./home-autumn.png')}
+.season-winter{--vground:url('./home-winter.png')}
+[data-stage="2"]{--town:url('./town-2.png')}
+[data-stage="3"]{--town:url('./town-3.png')}
+[data-stage="4"]{--town:url('./town-4.png')}
+[data-stage="5"]{--town:url('./town-5.png')}
+[data-stage="6"]{--town:url('./town-6.png')}
+[data-stage="7"]{--town:url('./town-7.png')}
+[data-stage="8"]{--town:url('./town-8.png')}
+[data-land="1"]{--town:none;--vground:url('./region-1.png')}
+[data-land="2"]{--town:none;--vground:url('./region-2.png')}
+[data-land="3"]{--town:none;--vground:url('./region-3.png')}
+#village,.v-postcard{width:100%;border:0;padding:0;display:block;image-rendering:pixelated;background:var(--town) center/100% 100%,var(--vground) center/100% 100%;background-repeat:no-repeat;}
+#village{position:relative;height:clamp(80px,14vh,155px);overflow:hidden}
+#village .village-title{position:absolute;left:12px;top:8px;z-index:3;font-size:13px;letter-spacing:0;font-weight:700;line-height:1.6;color:#593213;background:#ffebae;border:2px solid #844f2e;border-radius:3px;box-shadow:0 2px #854c26;padding:0 7px;}
+.village-title:before{content:"";position:absolute;width:16px;height:24px;top:-11px;left:90%;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);}
+[data-ribbon="1"],.v-ribbon:first-child{--ribbon:#ffad1a}
+[data-ribbon="2"],.v-ribbon:nth-child(2){--ribbon:#e94a62}
+[data-ribbon="3"],.v-ribbon:nth-child(3){--ribbon:#8552b1}
+#village[data-land="1"]+.pasture-scene{--turf:url('./turf-summer.png')}
+#village[data-land="2"]+.pasture-scene{--turf:url('./turf-winter.png')}
+#village[data-land="3"]+.pasture-scene{--turf:url('./turf-spring.png')}
+body[class]{background-color:#ace0e0;background-image:linear-gradient(175deg,#b2e4fb66,transparent 60%),url('./meadow-ui.svg')}
+body.night-mode{background:#284256}
+.app-shell .pasture-card,.app-shell .side-column,.modal-backdrop .modal-card{
+  border:2px solid #8c663e;border-radius:12px;background:#fff9e9;
+  box-shadow:0 3px #765632,0 7px 14px #40240a1c,inset 0 2px #fffef7;
+}
+.compact-overview .stat-strip{border-color:#89ae81;box-shadow:0 2px #44796736;}
+.game-grid{min-height:530px;}
+.pasture-card>.panel-header{background:#fff7e1;min-height:52px;padding:5px 9px;}
+.pasture-card .farm-guide:not(.learning){background:#225a4a;min-height:30px;padding:5px 14px}
+.pasture-card .farm-guide:not(.learning) strong{color:#fffbde;font-size:13px;line-height:1.5;}
+.pasture-card .farm-guide:not(.learning) strong:before{content:"✦";color:#fed678;margin-right:7px;}
+.pasture-card .pasture-toolbar{background:#fff8e7;padding:10px 10px 12px;}
+.action-buttons .action-button{justify-content:center;grid-template-columns:auto auto;gap:3px 10px}
+.action-buttons .action-button>.px-icon{transform:scale(1.28);margin:0 5px;}
+.village-dock{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.1fr;flex:none;background:#f6e5be;border-top:1px solid #d7be8b;padding:6px 0;}
+.village-dock button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;background:transparent;border:0;border-radius:0;padding:0 4px;color:#563d24;line-height:1.45;}
+.village-dock button+button{border-left:1px solid #d9be87;}
+.village-dock img,.v-art,.v-entry img,.v-gallery img{width:36px;image-rendering:pixelated;}
+.village-dock small,.village-dock strong{display:block;text-align:left;font-size:15px;}
+.village-dock small{font-size:13px;color:#72572e}
+.village-dock button.has-mail small{color:#8b3615;font-weight:700;}
+.village-dock button.has-mail:after{content:"";position:absolute;right:8%;top:3px;width:8px;height:8px;border-radius:50%;background:#dd4b35;box-shadow:0 0 0 2px #fff9de;}
+.side-column .control-tabs{background:#f5e7c4;}
+.side-column .control-tab.active{background:#236652;}
+.side-column .panel-header.compact{border-bottom:1px solid #e2d5b7;}
+.side-column .market-line{min-height:80px;}
+.market-card .stall-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;background:linear-gradient(#d36c4a 0 4px,transparent 4px),repeating-linear-gradient(90deg,#e58760 0 18px,#ffedbc 18px 36px) 0 0/auto 9px no-repeat;}
+.stall-header h3{margin:8px 0;font-size:18px;}
+.stall-header button,.breed-odds button{background:none;border:0;color:var(--jade);min-height:44px;font-size:13px;font-weight:bold;}
+.stall-line{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:9px;margin:0 12px;padding:16px 0;border-top:1px dashed #d5bf92;font-size:15px;line-height:1.6}
+.stall-line .product-icon{margin:auto;}
+.stall-line .unit-price,.stall-line small{font-size:13px;color:#59624a;}
+.stall-line small{display:block;}
+.stall-line button{font-size:15px;min-height:59px;font-weight:bold;padding:5px 10px;color:white;background:var(--jade);border:1px solid #124c3d;box-shadow:0 2px #104338;border-radius:7px;}
+.stall-line button small{color:#fff0ac;}
+.stall-line button:disabled{color:#6c654f;border-color:#cebf9d;background:#f0ebda;box-shadow:none;}
+.stall-line button:disabled small{color:#6c654f;}
+.next-build:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;padding:0 0 12px;margin:10px 14px 14px;width:calc(100% - 28px);border:1px solid #cdc19c;background:#f0f2d9;border-radius:7px;overflow:hidden;text-align:left;font-size:15px;color:var(--ink);}
+.next-build .v-postcard{grid-column:1/-1;aspect-ratio:4.2;border-radius:0;}
+.next-build span+span{padding-left:12px;}
+.next-build b{font-size:22px;margin-right:12px;}
+.next-build small{display:block;font-size:13px;line-height:1.6;margin-top:2px;}
+.toast{pointer-events:none;}
+@media(max-width:360px){.stall-line{margin-inline:6px;gap:4px;grid-template-columns:44px minmax(0,1fr) auto}.stall-line button{font-size:13px;padding:5px 6px;}}
+.market-line .product-icon{margin-right:9px;}
+.stat-strip .retirement-short .stat-label{color:#125743;text-decoration:underline;text-underline-offset:3px;}
+.farm-guide.learning .tutorial-actions button,.v-primary,.v-small,.v-secondary{
+ min-height:44px;font-size:15px;font-weight:700;color:white;border-radius:7px;background:#186555;padding:7px 12px;border:1px solid #125246;box-shadow:0 2px #10493d;line-height:1.4;
+}
+.v-primary,.v-secondary{width:100%;margin:6px 0;min-height:47px;}
+.v-secondary,.farm-guide.learning [data-action="skip-tutorial"]{background:#fff1cc;color:#604a24;box-shadow:0 2px #cba369;border-color:#cca665;}
+.v-small{font-size:13px;}
+.village-open button:disabled{background:#efe9d7;color:#736958;border-color:#cfbea4;box-shadow:none;}
+.village-open .modal-scroll{padding-top:10px;}
+.village-open #modal-body{color:#344c3b;font-size:15px;line-height:1.6;}
+.village-open .modal-scroll #modal-copy{font-size:13px;color:#52624d;margin-bottom:10px;}
+.village-open h3{margin:18px 0 8px;font-size:18px;}
+.village-open small,.v-foot{display:block;color:#5d6350;font-size:13px;line-height:1.65;}
+.v-foot{margin:12px 0;}
+.v-letter{background:linear-gradient(#eaf3dd,#f6f5df);padding:18px 16px;text-align:center;border-block:1px dashed #b1bd8b;margin:4px 0 12px;}
+.v-letter img{width:68px;display:block;margin:auto;}
+.v-letter p{margin:6px auto 12px;max-width:23em;}
+.v-letter strong,.v-win strong,.v-odds strong,.rare-birth{color:#8a411a;}
+.v-entry,.v-podium{display:flex;gap:10px;align-items:center;}
+.v-entry{padding:10px 0;}
+.v-entry img{width:46px;}
+.v-entry>div,.v-podium>div{flex:1;min-width:0;}
+.v-podium,.v-odds,.v-win{padding:12px 10px;background:#f9e9bf;border-radius:7px;margin-bottom:10px;}
+.v-entries .v-entry+.v-entry,.v-buddy+.v-buddy{border-top:1px solid #dfd1b5;}
+.v-entry b{color:#85431b;}
+.v-win{background:#e3efd8;}
+.v-ribbons,.v-gallery,.v-lands,.v-pair{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));}
+.v-ribbon,.v-land{color:var(--ink);background:#fff5d6;border-radius:6px;overflow:hidden;padding:6px 0;font-size:13px;line-height:1.55;font-weight:700;border:1px solid #caae78;}
+.v-ribbon i{display:block;width:18px;height:25px;margin:4px auto;background:var(--ribbon);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);}
+.v-ribbon:disabled i{filter:grayscale(1);opacity:.55}
+.v-lands,.v-pair{grid-template-columns:repeat(2,minmax(0,1fr));}
+.v-postcard{aspect-ratio:5;border-radius:6px;}
+.v-land{padding:0 0 6px;}
+.v-land .v-postcard{aspect-ratio:3.2;background-size:cover;border-radius:0;margin-bottom:6px;}
+.v-land:disabled .v-postcard{filter:saturate(.55)}
+.v-build{margin:9px 0;}
+.v-buddy{padding-bottom:6px;}
+.v-gallery{text-align:center;margin-bottom:8px;}
+.v-gallery>div{border-bottom:1px dashed #cec2a4;padding:2px 0 8px;}
+.v-gallery img{display:block;margin:auto;width:65px;}
+.v-gallery .unknown img{filter:grayscale(.64);opacity:.76}
+.v-gallery .found{background:#e8f4d9;border-radius:5px;}
+.v-gallery .found small{color:#236352}
+.breed-odds,.rare-birth{font-size:13px;line-height:1.6;background:#ffebba;padding:7px 9px;margin:8px 0;}
+.breed-odds button{background:none;border:0;color:var(--jade);text-decoration:underline;font-weight:700;padding:5px;}
+@media(min-width:761px) and (max-height:790px){
+ .game-grid{min-height:520px}
+ #village{height:clamp(68px,11vh,95px)}
+ .pasture-card .pasture-scene{min-height:180px}
+ .action-buttons .action-button{min-height:58px}
+ .pasture-card .pasture-toolbar{padding:7px 8px 10px}
+ .village-dock{padding:4px 0;}
+}
+@media(max-width:1000px){
+ .village-dock button{gap:3px;}
+ .village-dock img{width:28px}
+ .village-dock small,.village-dock strong{font-size:13px;}
+}
+@media(max-width:760px){
+ .game-grid{min-height:0}
+ #village{height:clamp(54px,8.8vh,98px);}
+ #village .village-title{left:6px;top:4px;font-size:13px;line-height:1.25;border-width:1px;padding:1px 4px;}
+ .pasture-card .pasture-scene{height:clamp(205px,30vh,325px);}
+ .pasture-card>.panel-header{min-height:50px;padding:4px 6px 6px;}
+ .action-buttons .action-button>.px-icon{transform:none;margin:0;}
+ .action-buttons .action-button{min-height:72px;gap:1px;}
+ .pasture-card .pasture-toolbar{padding:7px 6px 10px;}
+ .village-dock button{flex-direction:column;gap:1px;min-height:50px;padding:2px 0;}
+ .village-dock small{display:none;}
+ .village-dock img{width:27px;}
+ .village-dock{padding:3px 0;}
+ .farm-guide.learning .tutorial-actions button{font-size:13px;padding:4px 6px;}
+ .v-entry{gap:6px;}
+ .v-entry img{width:40px;}
+}
+@media(max-width:370px){
+ .v-entry img{width:30px;}
+ .v-entry .v-small{padding:5px 6px;}
+ .v-pair button,.v-entry strong,.v-entry b,.v-gallery strong{font-size:13px;}
+ .village-dock{grid-template-columns:1.2fr .8fr .8fr 1fr}
+}
+@media(hover:hover){
+ .village-dock button:hover{background:#ffedbd;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .village-open .modal-card{animation:open-village .18s ease-out;}
+ @keyframes open-village{from{opacity:.2;transform:translateY(8px)}}
+}
