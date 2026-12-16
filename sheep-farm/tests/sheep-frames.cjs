@@ -18,8 +18,8 @@ const frames=context.window.FarmSheepFrames;
 for(const variant of manifest.variants){
   const prefix='./assets/sheep/'+variant.name,first=prefix+'-walk-0.png',count=images.length;
   assert.equal(frames.resolve(first),prefix+'-idle.png');
-  const entry=frames.preload(prefix);assert.equal(images.length,count+1);assert.equal(images[count].src,prefix+'-sequence.png');
-  assert.ok(fs.existsSync(path.join(__dirname,'..',images[count].src)));
+  const entry=frames.preload(prefix);assert.equal(images.length,count+1);assert.equal(images[count].src,prefix+'-sequence.png?v=19');
+  assert.ok(fs.existsSync(path.join(__dirname,'..',images[count].src.split('?')[0])));
   assert.ok(fs.existsSync(path.join(__dirname,'..',prefix+'-idle.png')));
   images[count].onload();assert.equal(entry.status,'ready');assert.equal(Object.keys(entry.frames).length,18);
   for(const frame of variant.frames){
@@ -35,5 +35,5 @@ const other='./assets/sheep/young-normal-wool-idle.png';assert.equal(frames.reso
 const loading=frames.preload('./assets/sheep/bad');loading.status='loading';images.at(-1).naturalWidth=31;images.at(-1).onload();assert.equal(loading.status,'fallback');
 failCanvas=true;const noCanvas=frames.preload('./assets/sheep/unavailable');images.at(-1).onload();assert.equal(noCanvas.status,'fallback');
 const failed=frames.preload('./assets/sheep/missing');images.at(-1).onerror();assert.equal(failed.status,'fallback');
-failCanvas=false;const special=frames.preload('./assets/sheep/young-sage-wool');assert.equal(images.at(-1).src,'./assets/sheep/young-normal-wool-sequence.png');images.at(-1).onload();assert.equal(special.status,'ready');assert.ok(recolored.length>0);assert.notEqual(recolored.at(-1)[0],248);assert.match(frames.resolve('./assets/sheep/young-sage-wool-walk-0.png'),/^data:image\/png;base64,/);
+failCanvas=false;const special=frames.preload('./assets/sheep/young-sage-wool');assert.equal(images.at(-1).src,'./assets/sheep/young-normal-wool-sequence.png?v=19');images.at(-1).onload();assert.equal(special.status,'ready');assert.ok(recolored.length>0);assert.notEqual(recolored.at(-1)[0],248);assert.match(frames.resolve('./assets/sheep/young-sage-wool-walk-0.png'),/^data:image\/png;base64,/);
 console.log('PASS: 24 atlas loads yield 432 isolated whole frames, integer crops, cleared transparency, cached reuse and whole-sheep fallbacks.');

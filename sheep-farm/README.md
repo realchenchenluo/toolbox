@@ -1,6 +1,8 @@
 # 牧云羊场
 
-[继续经营牧场](https://realchenchenluo.github.io/toolbox/sheep-farm/?v=20261215-guide-18) · [打开独立满级体验档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?tour=1&v=20261215-preview-6)
+[Cloudflare 正式站](https://muyun-sheep-farm.pages.dev/?v=20261216-meadow-19) 和 GitHub Pages 各自保存网页进度。继续旧档时，请使用原来的网址和浏览器。
+
+[继续经营牧场](https://realchenchenluo.github.io/toolbox/sheep-farm/?v=20261216-meadow-19) · [打开独立满级体验档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?tour=1&v=20261216-preview-7)
 
 你回乡接手了一座小羊场。把旧木棚建成牧云小镇，在账本存满 **5000 万金币**，就能带羊群出门旅行。点草场上方的「玩法」可以查规则、重看新手指引，或直接打开相关功能。
 
@@ -99,11 +101,11 @@ GitHub `main` 保存源码；`gh-pages` 的 `/sheep-farm/` 保存在线试玩静
 
 ## 独立测试存档
 
-[打开测试档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?v=20261215-preview-6)。默认 LV8、1 亿金币、满级设施和六只成年种羊，育种新品种尚未发现，可直接选择配方。右下角可切换全 24 品种五星档、快速完成当前育种、补足物资或重置测试进度。
+[打开测试档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?v=20261216-preview-7)。默认 LV8、1 亿金币、满级设施和六只成年种羊，育种新品种尚未发现，可直接选择配方。右下角可切换全 24 品种五星档、快速完成当前育种、补足物资或重置测试进度。
 
 测试页面与正式页面共用游戏代码，测试存储适配器只出现在 `preview/index.html`，使用独立 `muyun-sheep-preview-v13-*` 浏览器键，且不接入平台或云存档。正式入口不加载它。`python tools/prepare-preview.py` 可按最新入口重新生成页面，整个 preview 目录均不进入小红书运行包。运行 `node tests/preview-save.cjs` 验证隔离与切档。
 
-[打开山谷体验档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?tour=1&v=20261215-preview-6)。首次进入时已退休，预置八种花色和旅行材料，下次配种保证出现稀有花色。
+[打开山谷体验档](https://realchenchenluo.github.io/toolbox/sheep-farm/preview/?tour=1&v=20261216-preview-7)。首次进入时已退休，预置八种花色和旅行材料，下次配种保证出现稀有花色。
 
 ## 浏览器核验
 

@@ -19,6 +19,12 @@ for variant in manifest['variants']:
         assert im.getpixel((0, 0))[3] == 0
         assert len(im.getcolors(256)) <= 32
         assert im.getbbox()[0] > 0 and im.getbbox()[2] < 32
+        if record['pose'] in ('drink','eat'):
+            young = variant['name'].startswith('young')
+            mouth = (26,22) if young else (29,23)
+            assert im.getpixel(mouth)[3] == 255, 'muzzle must touch trough lip'
+            face=im.getpixel((mouth[0]-6,mouth[1]-5))
+            assert face[0]>face[1]>face[2] and face[0]-face[2]>50, 'keep tan face when feeding'
         assert im.tobytes() == sheet.crop((record['x'], record['y'], record['x']+32, record['y']+32)).tobytes()
         if record['pose'] == 'walk': walking.append(im)
     assert len({im.tobytes() for im in walking}) == 4

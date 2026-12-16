@@ -116,12 +116,12 @@ def valley():
         y=int(18+6*sin(x/5))
         d.line((x,y,x+3,y+2,x+6,y-1),'#4a798c')
 def turf():
-    g=pick([['9bd55b','94d052','a5db62','80bd49','c6ec76'],['85cc50','7fc74f','8fd455','69b444','bfeb6b'],['e4b957','dfaf50','ebbf5f','cc9440','ffdb84'],['e0f2ff','d7ebf8','edf8ff','c1ddf3','ffffff']])
+    g=pick([['a6d973','9ad26c','afdf7e','83c465','d2ed86'],['7eca66','76c461','87d46d','5aaf60','b2e773'],['e4b957','dfaf50','ebbf5f','cc9440','ffdb84'],['e0f2ff','d7ebf8','edf8ff','c1ddf3','ffffff']])
     box(0,0,128,96,g[0])
-    for _ in range(62):
+    for _ in range(45):
         x,y=rng.randint(0,127),rng.randint(0,95)
         c=rng.choice(g[1:3])
-        spot(x,y,rng.randint(2,10),c,rng.randint(1,4))
+        spot(x,y,rng.randint(6,16),c,rng.randint(2,6))
     for i in range(55):
         x,y=rng.randint(0,127),rng.randint(0,95)
         box(x,y,3,1,g[3])
@@ -230,3 +230,30 @@ for trim in ['flags','flowers','stars']:
             spot(x,y+2,1,'fffbd7')
     img.save(out/('trim-'+trim+'.png'))
 
+
+# Rails run in front of a cool cast shadow. Their petal clusters sit at the posts.
+img=Image.new('RGBA',(96,14))
+d=ImageDraw.Draw(img)
+box(0,6,96,5,'48512e36')
+box(0,3,96,5,'784632')
+box(0,3,96,1,'f9ce7f')
+box(0,4,96,2,'cf8548')
+box(0,6,96,1,'ad613a')
+for x in [2,27,50,74]:
+    spot(x+3,10,6,'3657374a',2)
+    box(x,1,6,10,'79432b')
+    box(x+1,0,4,10,'ad6538')
+    box(x+1,1,3,8,'eca257')
+    box(x+1,0,4,2,'ffe099')
+    box(x+1,2,1,7,'ffbf6e')
+    box(x+3,4,1,1,'885036')
+    box(x+3,5,1,1,'ffcc6e')
+    for a,b in [(-2,9),(1,10),(5,10),(6,8)]:
+        box(x+a,b,2,3,'508748')
+        box(x+a,b-1,1,2,'95c34b')
+    if x in (2,50):
+        for a,b in [(6,7),(9,9),(-2,9)]:
+            box(x+a,b-1,1,3,'fff6da')
+            box(x+a-1,b,3,1,'fff6da')
+            box(x+a,b,1,1,'f58c32')
+img.save(out/'paddock-rail.png')

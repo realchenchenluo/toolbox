@@ -1,234 +1,179 @@
-"""Draw an original 32px sheep sprite sheet from the supplied sheep pose references."""
+"""Layer original pixel wool, ears, hooves and a warm muzzle into each complete frame."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import json
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-INK = '#33453d'
-SHADOW = '#b4b09a'
-WOOL = '#e7e2cf'
-WOOL_LIGHT = '#faf5e4'
-WOOL_BRIGHT = '#fffbed'
-FACE = '#d79f86'
-FACE_LIGHT = '#efc1a7'
-EAR = '#bd8270'
-HOOF = '#725849'
-SKIN = '#e0b89c'
-SKIN_LIGHT = '#f0ceb2'
+# The coat ramps are kept separate from the face so the rare coats never tint the muzzle.
+RAMPS = {
+    'normal': ['b7a999','d9cebe','f2ebda','fff8e9','fffefb'],
+    'gift': ['bd8452','e3ae67','ffd48a','ffe6b8','fff5df'],
+    'mint': ['568f84','75bd9d','a3e2b8','cef6d8','f0fff0'],
+    'peach': ['c0766f','e69a87','ffbea6','ffdbbf','fff1d6'],
+    'wish': ['88639e','ab88c8','d6b4ec','ebd6ff','fff3ff'],
+    'skin': ['ae6953','d1886b','e7a882','f6c49e','ffdab5']
+}
+INK='#4f3b39'
+TAN='#85604c'
+LEGS='#f0bb87'
+CREAM='#ffdfa3'
+MOCHA='#714131'
+HOOF='#573c33'
+def stamp(d,x,y,rows,pal):
+    for j,row in enumerate(rows):
+        for i,ch in enumerate(row):
+            if ch!='.':d.point((x+i,y+j),pal[ch])
 
+def foot(d,x,y,dx,lift,far):
+    # The pastern swings about a fixed knee, leaving the fleece still.
+    x1=x+dx
+    y1=y-lift
+    d.line((x,19,x1,y1-1),INK,4)
+    d.line((x,19,x1,y1-1),TAN if far else LEGS,2)
+    if not far:d.line((x,20,x1,y1-3),CREAM)
+    d.rectangle((x1-1,y1-2,x1+2,y1),HOOF)
+    d.point((x1+1,y1-2),'#a36d4f')
 
-def rect(draw, box, color):
-    draw.rectangle(box, fill=color)
-
-
-def leg(draw, x, top, bottom, stride=0, folded=False):
-    if folded:
-        rect(draw, (x, top, x + 3, top + 3), INK)
-        rect(draw, (x + 1, top + 1, x + 2, top + 2), WOOL_LIGHT)
-        rect(draw, (x + 2, top + 2, x + 7, top + 3), INK)
-        rect(draw, (x + 3, top + 2, x + 6, top + 2), SKIN_LIGHT)
-        rect(draw, (x + 6, top + 3, x + 8, top + 5), HOOF)
-        return
-    x += stride
-    rect(draw, (x, top, x + 4, bottom - 2), INK)
-    rect(draw, (x + 1, top + 1, x + 2, bottom - 3), WOOL_LIGHT)
-    rect(draw, (x + 3, top + 1, x + 3, bottom - 3), SHADOW)
-    rect(draw, (x - 1, bottom - 2, x + 5, bottom), INK)
-    rect(draw, (x, bottom - 2, x + 4, bottom - 1), HOOF)
-
-
-def wool_body(draw, pose):
-    if pose == 'sit':
-        outline = [(4, 19), (5, 15), (7, 13), (7, 10), (10, 10), (10, 8), (14, 8), (14, 6), (18, 6), (18, 8), (22, 9), (23, 12), (23, 17), (21, 22), (17, 25), (8, 25), (5, 23)]
-        inner = [(7, 19), (8, 15), (10, 12), (12, 10), (16, 9), (20, 11), (21, 15), (20, 20), (17, 23), (9, 23)]
-        shine = [(9, 18), (10, 15), (12, 12), (16, 11), (19, 12), (20, 16), (18, 20), (15, 21), (11, 21)]
-    elif pose in ('lie', 'sleep'):
-        outline = [(3, 20), (4, 16), (7, 14), (7, 11), (10, 11), (10, 9), (14, 9), (14, 7), (19, 7), (19, 9), (23, 10), (25, 13), (25, 18), (23, 21), (20, 24), (9, 24), (5, 23)]
-        inner = [(6, 19), (7, 16), (10, 13), (12, 11), (17, 10), (21, 12), (23, 15), (23, 18), (20, 21), (16, 22), (9, 22)]
-        shine = [(9, 18), (10, 15), (13, 13), (17, 12), (20, 13), (21, 16), (20, 19), (17, 20), (12, 20)]
+def fleece(im,young,pose,wool,breed,idx):
+    low=pose in ('lie','sleep')
+    sit=pose=='sit'
+    rest=low or sit
+    cx=14 if young else 13
+    cy=21 if rest else 18 if young else 16
+    rx=(8 if young else 10) - int(sit)-int(not wool)
+    ry=(6 if young else 8)-int(low)+int(sit)-int(not wool)
+    if rest and idx and not sit: ry+=1;cy-=1
+    mask=Image.new('L',(32,32))
+    d=ImageDraw.Draw(mask)
+    def puff(x,y,w,h):
+        d.ellipse((x-w,y-h,x+w,y+h),fill=1)
+    puff(cx,cy,rx-2,ry-2)
+    if sit:puff(cx+3,cy-4,rx-4,ry-2)
+    if wool:
+        r=3
+        for a,b in [(-.98,0),(-.74,-.77),(-.07,-1),(.63,-.88),(.95,-.2),(.91,.45),(.45,.93),(-.28,.94),(-.85,.68)]:
+            puff(cx+round((rx-r)*a),cy+round((ry-r)*b),r,r-1 if low else r)
     else:
-        outline = [(4, 14), (6, 14), (6, 10), (9, 10), (9, 8), (12, 8), (12, 6), (16, 6), (16, 8), (21, 8), (21, 10), (24, 10), (24, 13), (22, 14), (23, 18), (21, 22), (17, 23), (8, 23), (5, 21), (4, 18)]
-        inner = [(6, 15), (8, 12), (11, 10), (13, 8), (17, 9), (21, 10), (22, 14), (21, 19), (18, 21), (9, 21), (6, 19)]
-        shine = [(8, 14), (10, 12), (13, 10), (16, 10), (19, 11), (20, 14), (19, 18), (16, 19), (10, 19), (8, 17)]
-    draw.polygon(outline, fill=INK)
-    draw.polygon(inner, fill=WOOL)
-    draw.polygon(shine, fill=WOOL_LIGHT)
-    curls = [(8, 14), (12, 12), (17, 11), (20, 15), (15, 17), (10, 18), (18, 20)]
-    if pose == 'sit': curls += [(12, 19), (18, 15)]
-    if pose in ('lie', 'sleep'): curls = [(8, 18), (12, 15), (16, 13), (20, 16), (15, 19), (10, 20), (19, 20)]
-    for x, y in curls:
-        rect(draw, (x, y, x + 1, y), SHADOW)
-        rect(draw, (x + 1, y - 1, x + 2, y - 1), WOOL_BRIGHT)
-    # Fleece highlights stay inside the existing complete body silhouette.
-    for x, y in [(11, 16), (16, 14), (14, 20)]:
-        rect(draw, (x, y, x + 1, y), WOOL_BRIGHT)
-        draw.point((x, y + 1), fill=WOOL)
+        puff(cx,cy,rx,ry)
+    puff(cx-rx,cy-1,2,2)
+    palette=['#'+v for v in RAMPS[('normal' if breed=='rainbow' else breed) if wool else 'skin']]
+    d=ImageDraw.Draw(im)
+    for y in range(1,31):
+        for x in range(1,31):
+            if not mask.getpixel((x,y)):
+                if any(mask.getpixel((x+u,y+v)) for u,v in ((1,0),(-1,0),(0,1),(0,-1))):
+                    d.point((x,y),INK)
+                continue
+            shadow=y-cy+(x-cx)*.17
+            k=0 if shadow>=ry-.8 else 1 if shadow>=ry-3 else 2 if shadow>=1 else 3
+            if not mask.getpixel((x,y-2)) and shadow<0:k=4
+            if not mask.getpixel((x,y+1)) and shadow>=0:k=0
+            if x<=cx-rx and y<=cy:k=4
+            if wool:
+                for ax,ay in [(-4,-2),(2,-4),(4,1),(-2,3),(-6,2)]:
+                    a,b=x-cx-ax,y-cy-ay
+                    if (a,b) in [(-1,-1),(0,-1),(-2,0)] and k>=2:k=4
+                    if (a,b) in [(1,1),(0,2),(-1,2)] and k>=2:k-=1
+            c=palette[k]
+            if wool and breed=='rainbow':
+                bands=['ff8892','ffb475','ffe775','87d798','65cde2','9e97ec','dc91d5']
+                base=bytes.fromhex(bands[max(0,min(6,int((x-cx+rx+(y-cy)*.38)*7/(2*rx+1))))])
+                c=tuple(base) if k in (2,3) else ('#fff2cb' if k==4 else '#bb7b8a')
+            d.point((x,y),c)
+    if not wool and breed!='normal':
+        c='#'+RAMPS.get(breed,RAMPS['wish'])[2]
+        d.line((cx-3,cy-1,cx-1,cy-1),c,2)
 
-
-def shorn_body(draw, pose):
-    if pose == 'sit':
-        outline = [(5, 19), (7, 15), (10, 13), (14, 11), (19, 12), (22, 15), (22, 20), (19, 24), (10, 24), (6, 22)]
-        body = [(8, 19), (9, 16), (13, 14), (17, 14), (20, 16), (20, 20), (18, 22), (11, 22), (8, 21)]
-    elif pose in ('lie', 'sleep'):
-        outline = [(4, 20), (6, 16), (10, 13), (15, 11), (20, 12), (24, 15), (25, 19), (22, 23), (16, 25), (8, 24)]
-        body = [(7, 20), (9, 17), (12, 15), (17, 14), (21, 16), (22, 19), (20, 21), (16, 23), (10, 22)]
+def portrait(d,x,y,young,down,closed,breed):
+    # One-pixel catchlight and a pink inner ear remain readable on a phone.
+    pal={'x':INK,'h':'#a29589','y':'#f2ebda','w':'#fff8e9','W':'#fffefb',
+         'b':'#824a38','a':'#ad6a4b','t':'#cf865d','s':'#f3af79',
+         'm':'#ffcf9c','p':'#fa977d','d':'#372834','r':'#ec806b','g':'#ffbf34'}
+    if not young:
+        stamp(d,x+9,y+2,['..xxx','.xssx','xapax','xbxx.','xx...'],pal)
     else:
-        outline = [(5, 15), (7, 12), (10, 10), (14, 9), (19, 10), (22, 13), (23, 17), (21, 20), (17, 22), (9, 22), (6, 20)]
-        body = [(7, 15), (9, 12), (12, 11), (17, 11), (20, 13), (21, 17), (19, 19), (16, 20), (10, 20), (8, 19)]
-    draw.polygon(outline, fill=INK)
-    draw.polygon(body, fill=SKIN)
-    draw.line([(9, 17), (12, 15), (17, 15), (20, 17)], fill=SKIN_LIGHT, width=2)
-    rect(draw, (8, 20, 10, 20), '#c89178')
-    rect(draw, (17, 21, 19, 21), '#cc987e')
-
-
-def head(draw, pose):
-    if pose in ('eat', 'drink'):
-        # Compact sheep muzzle: continuous neck and a closed, two-pixel pink nose.
-        draw.polygon([(20, 12), (23, 12), (25, 14), (26, 17), (29, 19), (30, 22), (29, 24), (26, 24), (23, 22), (21, 20), (19, 17)], fill=INK)
-        draw.polygon([(21, 14), (23, 13), (24, 15), (24, 18), (27, 20), (29, 21), (29, 22), (27, 23), (24, 21), (22, 19), (20, 16)], fill=FACE)
-        draw.line([(22, 14), (23, 17), (26, 20)], fill=FACE_LIGHT, width=1)
-        draw.polygon([(21, 14), (18, 13), (16, 11), (15, 12), (17, 15), (20, 16)], fill=INK)
-        draw.polygon([(19, 14), (17, 12), (16, 12), (18, 14), (20, 15)], fill='#e9b7a5')
-        rect(draw, (24, 17, 24, 18), INK)
-        rect(draw, (28, 21, 29, 22), '#d6a296')
-        rect(draw, (28, 23, 29, 23), '#9f796b')
-        if pose == 'drink': rect(draw, (29, 24, 30, 24), '#77c4cf')
-        return
-    if pose in ('lie', 'sleep'):
-        draw.polygon([(18, 15), (21, 12), (25, 12), (28, 14), (29, 17), (28, 20), (24, 21), (21, 19), (19, 20), (17, 18)], fill=INK)
-        draw.polygon([(21, 15), (23, 13), (26, 14), (27, 16), (27, 18), (24, 19), (22, 18), (20, 18)], fill=FACE)
-        rect(draw, (26, 16, 28, 17), FACE_LIGHT)
-        draw.polygon([(22, 13), (19, 12), (17, 10), (15, 10), (16, 13), (20, 16)], fill=INK)
-        draw.polygon([(21, 14), (19, 13), (17, 11), (16, 11), (17, 13), (20, 15)], fill=EAR)
-        if pose == 'sleep': draw.line([(24, 16), (26, 16)], fill=INK, width=1)
-        else: rect(draw, (24, 15, 24, 16), INK)
-        rect(draw, (28, 19, 29, 20), FACE_LIGHT)
-        return
-    draw.polygon([(20, 14), (22, 11), (26, 11), (28, 13), (29, 17), (28, 20), (24, 21), (21, 19), (19, 17)], fill=INK)
-    draw.polygon([(22, 14), (23, 12), (26, 12), (27, 14), (28, 17), (26, 19), (23, 19), (21, 17)], fill=FACE)
-    draw.polygon([(22, 13), (20, 12), (18, 9), (15, 8), (16, 12), (20, 15)], fill=INK)
-    draw.polygon([(21, 13), (19, 12), (17, 10), (16, 10), (18, 13), (20, 14)], fill=EAR)
-    draw.polygon([(25, 12), (26, 9), (29, 8), (30, 9), (29, 12), (27, 14)], fill=INK)
-    draw.polygon([(27, 12), (28, 10), (29, 10), (28, 12)], fill=EAR)
-    rect(draw, (25, 14, 26, 15), INK)
-    rect(draw, (28, 17, 29, 18), FACE_LIGHT)
-    rect(draw, (27, 19, 28, 19), '#bb796d')
-
-
-def walking_leg(draw, x, top, bottom, stride, lift, young=False):
-    # The hip stays attached; only the lower leg swings around the knee.
-    width = 2 if young else 3
-    knee = bottom - 4 - lift
-    draw.polygon([(x, top), (x + width, top), (x + width, top + 3),
-                  (x + stride + width, knee), (x + stride + width, bottom - lift),
-                  (x + stride, bottom - lift), (x + stride, knee), (x, top + 3)], fill=INK)
-    draw.line([(x + 1, top + 1), (x + 1, top + 3), (x + stride + 1, knee)], fill=WOOL_LIGHT)
-    rect(draw, (x + stride, bottom - lift - 1, x + stride + width, bottom - lift), HOOF)
-
-
-def make_frame(pose, woolly, gait=0, phase=None):
-    im = Image.new('RGBA', (32, 32))
-    d = ImageDraw.Draw(im)
-    if pose == 'sit':
-        leg(d, 8, 22, 28, folded=True); leg(d, 14, 23, 28, folded=True); leg(d, 18, 21, 28, folded=True)
-    elif pose in ('lie', 'sleep'):
-        leg(d, 8, 21, 27, folded=True); leg(d, 14, 22, 27, folded=True); leg(d, 19, 21, 27, folded=True)
-    elif phase is not None:
-        strides = (2, 0, -2, 0)
-        for index, x in enumerate((6, 11, 18, 22)):
-            p = (phase + (0 if index in (0, 3) else 2)) % 4
-            walking_leg(d, x, 19, 29, strides[p], 2 if p == 1 else 0)
+        stamp(d,x+10,y+3,['.xxx','xssx','xax.','xx..'],pal)
+    face=[
+        '....xxxxxx....',
+        '...xbttttax...',
+        '..xbttssstax..',
+        '..xattsttttx..',
+        '..xatttttttx..',
+        '..xbtttddttx..',
+        '..xbattddttax.',
+        '...xattddmmmx.',
+        '...xbatttmmddx',
+        '....xbatmmmmdx',
+        '.....xbammmmx.',
+        '......xxxxxx..']
+    if down:
+        face[8:] = ['...xbattmmmmax','....xbatmmmddx','.....xbammmdx.','......xxxxxx..']
+    stamp(d,x,y+2,face,pal)
+    if closed:
+        stamp(d,x+6,y+7,['tttt','tddt','dttd'],pal)
     else:
-        stride = gait
-        leg(d, 6, 19, 29, stride=stride); leg(d, 11, 20, 29, stride=-stride)
-        leg(d, 18, 19, 29, stride=-stride); leg(d, 22, 19, 29, stride=stride)
-    if woolly: wool_body(d, pose)
-    else: shorn_body(d, pose)
-    head(d, pose)
-    if pose == 'sleep': d.line([(24, 15), (26, 15)], fill='#5a5149', width=1)
-    if pose in ('lie', 'sleep', 'sit'): d.line([(6, 29), (25, 29)], fill='#7c9a63', width=1)
+        stamp(d,x+7,y+7,['Wd','dd','dd'],pal)
+    stamp(d,x+4,y+9,['pp'],pal)
+    if not down:d.line((x+9,y+12,x+10,y+12),MOCHA)
+    if young:
+        stamp(d,x-2,y+4,['.xxxxx..','xssttax.','xapppabx','.xaraxx.','..xxx...'],pal)
+    else:
+        stamp(d,x-2,y+5,['..xxxx..','.xstttxx','xstppabx','xapppbx.','xbabxx..','.xxx....'],pal)
+    stamp(d,x+1,y-1,[
+        '....xxxx...',
+        '..xxWWWWxx.',
+        '.xWWWwywWWx',
+        'xWWwywWwywx',
+        'xwwyywhyyhx',
+        '.xhyhhxxhx.',
+        '..xxxx..x..'],pal)
+    if breed=='gift':stamp(d,x+1,y+2,['rx.r','rrgr','rx.r'],pal)
+    if breed=='mint':d.line((x+2,y+2,x,y),'#468963',2)
+    if breed=='wish':stamp(d,x+2,y+1,['.g.','gWg','.g.'],pal)
+
+def sprite(stage,breed,wool,pose,idx):
+    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+    young=stage=='young'
+    down=pose in ('eat','drink')
+    low=pose in ('lie','sleep')
+    sit=pose=='sit'
+    blink=pose=='sleep' or (pose in ('idle','sit') and idx==1)
+    if not (low or sit):
+        phases=[(0,0),(0,0),(0,0),(0,0)]
+        if pose=='walk':phases=[(2,0),(0,2),(-2,0),(0,0)]
+        for i,x in enumerate([12,20,9,17] if young else [11,21,6,16]):
+            far=i<2
+            shift,lift=phases[(idx+[2,0,0,2][i])%4]
+            foot(d,x,28 if far else 29,shift,lift,far)
+    else:
+        foot(d,20,29,0 if sit else 3,0,True)
+        d.rounded_rectangle((6,25,16,29),2,fill=LEGS,outline=INK)
+        d.rectangle((14,27,17,29),INK)
+    fleece(im,young,pose,wool,breed,idx)
+    if sit:foot(d,18,29,0,0,False)
+    elif low:
+        d.line((15,27,22,27),INK,4)
+        d.line((15,27,21,27),LEGS,2)
+        d.rectangle((21,26,24,28),HOOF)
+    x=14 if young else 17
+    y=(11 if young else 12) if down else (14 if pose=='sleep' else 12) if low else 8 if young else 6
+    if sit:y+=1
+    if not young and not down and not low:
+        d.line((18,y+11,21,y+15),'#a6392b',2)
+        d.rectangle((19,y+14,22,y+17),INK)
+        d.rectangle((20,y+14,21,y+16),'#feb63e')
+        d.point((20,y+14),'#fff4a4')
+    portrait(d,x,y,young,down,blink,breed)
+    if down:
+        mx,my=x+12,y+11
+        if pose=='drink':
+            d.point((mx,my),'#58312c' if idx!=1 else '#ef9c83')
+            if idx:d.line((mx-idx,my+2,mx+1,my+2),'#a9eeff')
+            if idx==2:d.point((mx-2,my+1),'#5ac2e8')
+        else:
+            d.line((mx-4+idx,my+2,mx-1,my+1),'#608737',2)
+            d.point((mx-3+idx,my+2),'#dbed82')
     return im
-
-
-poses = [('stand', 0), ('stand', 1), ('stand', -1), ('sit', 0), ('eat', 0), ('drink', 0), ('lie', 0), ('sleep', 0)]
-sheet = Image.new('RGBA', (32 * len(poses) * 2, 32))
-for row, woolly in enumerate((True, False)):
-    for index, (pose, gait) in enumerate(poses):
-        sheet.alpha_composite(make_frame(pose, woolly, gait), ((row * len(poses) + index) * 32, 0))
-sheet.save(ASSETS / 'sheep-sprite.png')
-
-def young_frame(pose, woolly, phase=None):
-    im = Image.new('RGBA', (32, 32))
-    d = ImageDraw.Draw(im)
-    resting = pose in ('sit', 'lie', 'sleep')
-    # Lambs have a short body and a narrow tan face; horizontal drooping ears, no horns.
-    if not resting:
-        for index, x in enumerate((9, 13, 18, 21)):
-            if phase is not None:
-                p = (phase + (0 if index in (0, 3) else 2)) % 4
-                walking_leg(d, x, 22, 28, (2, 0, -2, 0)[p], 2 if p == 1 else 0, young=True)
-            else:
-                rect(d, (x, 22, x + 2, 28), INK)
-                rect(d, (x + 1, 23, x + 1, 26), WOOL_LIGHT)
-                rect(d, (x, 28, x + 2, 28), HOOF)
-    d.polygon([(7, 19), (8, 15), (11, 13), (15, 12), (20, 13), (23, 16), (23, 21), (20, 24), (11, 24), (8, 22)], fill=INK)
-    d.polygon([(9, 19), (10, 16), (13, 14), (18, 14), (21, 17), (21, 21), (19, 22), (12, 22), (9, 21)], fill=WOOL if woolly else SKIN)
-    d.polygon([(11, 18), (13, 15), (18, 15), (20, 17), (18, 20), (12, 20)], fill=WOOL_LIGHT if woolly else SKIN_LIGHT)
-    if woolly:
-        rect(d, (11, 19, 12, 19), SHADOW); rect(d, (17, 16, 18, 16), SHADOW)
-        rect(d, (12, 16, 13, 16), WOOL_BRIGHT); rect(d, (15, 20, 16, 20), WOOL_BRIGHT)
-        d.point((15, 18), fill=WOOL); d.point((11, 21), fill=SHADOW)
-    if resting:
-        rect(d, (13, 25, 24, 26), INK); rect(d, (15, 25, 22, 25), WOOL_LIGHT)
-    lowered = pose in ('eat', 'drink')
-    if lowered:
-        d.polygon([(19, 13), (23, 14), (24, 17), (27, 20), (27, 23), (24, 24), (21, 21), (18, 18)], fill=INK)
-        d.polygon([(20, 15), (22, 15), (23, 18), (26, 21), (25, 22), (23, 22), (20, 19)], fill=FACE)
-        d.line([(21, 16), (23, 20), (25, 21)], fill=FACE_LIGHT, width=1)
-        d.line([(20, 15), (17, 12), (15, 12), (17, 15), (19, 16)], fill=INK, width=2)
-        d.point((17, 13), fill='#e9b7a5'); d.point((23, 18), fill=INK)
-        rect(d, (25, 21, 26, 22), '#d6a296')
-        if pose == 'drink': d.point((27, 23), fill='#77c4cf')
-    else:
-        y = 2 if pose in ('lie', 'sleep') else 0
-        d.polygon([(19, 12+y), (21, 10+y), (24, 10+y), (26, 12+y), (26, 15+y), (28, 17+y), (28, 19+y), (26, 21+y), (23, 20+y), (21, 18+y), (19, 17+y)], fill=INK)
-        d.polygon([(21, 12+y), (23, 11+y), (25, 12+y), (25, 16+y), (27, 18+y), (26, 19+y), (24, 19+y), (22, 17+y), (20, 16+y)], fill=FACE)
-        d.line([(22, 12+y), (23, 15+y), (25, 17+y)], fill=FACE_LIGHT, width=1)
-        # Both ears sit below the crown and hang to the sides rather than pointing up.
-        d.polygon([(20, 12+y), (17, 12+y), (14, 14+y), (15, 16+y), (18, 16+y), (21, 14+y)], fill=INK)
-        d.line([(16, 14+y), (19, 13+y)], fill=EAR, width=2)
-        d.polygon([(25, 12+y), (28, 12+y), (30, 14+y), (28, 15+y), (26, 14+y)], fill=INK)
-        d.line([(27, 13+y), (28, 14+y)], fill=EAR)
-        if woolly:
-            rect(d, (20, 10+y, 23, 11+y), WOOL_LIGHT)
-            d.point((22, 9+y), fill=WOOL_LIGHT)
-        if pose == 'sleep': d.line([(24, 15+y), (25, 15+y)], fill=INK)
-        else: d.point((24, 14+y), fill=INK)
-        rect(d, (26, 18+y, 27, 18+y), '#9d7262')
-        d.point((26, 19+y), fill='#efb3a0')
-    return im
-
-
-def tint_wool(im, breed):
-    palettes = {
-        'gift': ['#fff0c2', '#e8cf91', '#c2a775', '#fff9df'],
-        'mint': ['#d7f2d4', '#b0d6b0', '#83bca4', '#eef9df'],
-        'peach': ['#f7d8d0', '#e9b4b3', '#c994a5', '#fff0dc'],
-        'wish': ['#e9dff7', '#c9badf', '#9e8cbd', '#fff0fa'],
-        'rainbow': ['#edafa7', '#efd38c', '#acd1a0', '#9ac7cf', '#bbb0d7', '#dfafd0']
-    }
-    if breed not in palettes: return im
-    result = im.copy(); colors = palettes[breed]
-    targets = {WOOL, WOOL_LIGHT, WOOL_BRIGHT, SHADOW}
-    for y in range(32):
-        for x in range(32):
-            r, g, b, a = result.getpixel((x, y)); color = '#%02x%02x%02x' % (r, g, b)
-            if a and color in targets and x < 23 and y < 25:
-                index = min(len(colors) - 1, max(0, (x - 4) // 4)) if breed == 'rainbow' else (0 if color == WOOL_LIGHT else 1 if color == WOOL else 2 if color == SHADOW else 3)
-                result.putpixel((x, y), (*tuple(bytes.fromhex(colors[index][1:])), 255))
-    return result
-
 
 out = ASSETS / 'sheep'
 out.mkdir(exist_ok=True)
@@ -247,28 +192,7 @@ for stage in ('adult', 'young'):
             frames = []
             for row, (pose, count, ms) in enumerate(sequences):
                 for index in range(count):
-                    actual_pose = 'stand' if pose in ('idle', 'walk') else pose
-                    phase = index if pose == 'walk' else None
-                    frame = young_frame(actual_pose, woolly, phase) if stage == 'young' else make_frame(actual_pose, woolly, phase=phase)
-                    # Small pixel edits give closed-mouth chewing, sipping and blinking.
-                    # They never shift or crop the neck/body, and the trough contact point stays fixed.
-                    d = ImageDraw.Draw(frame)
-                    if pose in ('idle', 'sit') and index == 1:
-                        x, y = (24, 14) if stage == 'young' else (25, 14)
-                        rect(d, (x, y, x + 1, y + 1), FACE)
-                        rect(d, (x, y + 1, x + 1, y + 1), INK)
-                    if pose in ('eat', 'drink') and index:
-                        x, y = (25, 22) if stage == 'young' else (28, 23)
-                        d.point((x, y), fill=FACE_LIGHT if index == 1 else '#9f796b')
-                        if pose == 'eat': d.point((x - 1, y), fill='#8da956' if index == 1 else '#b9c57f')
-                        else: d.point((x + 1, y + 1), fill='#a4dee1' if index == 1 else '#77c4cf')
-                    if pose in ('lie', 'sleep') and index == 1:
-                        x, y = (13, 17) if stage == 'young' else (12, 16)
-                        rect(d, (x, y, x + 2, y), WOOL_LIGHT if woolly else SKIN_LIGHT)
-                    if woolly: frame = tint_wool(frame, breed)
-                    elif breed != 'normal':
-                        x, y = (18, 15) if stage == 'young' else (17, 11)
-                        ImageDraw.Draw(frame).rectangle((x, y, x + 1, y + 1), fill={'gift':'#d3a353','mint':'#83bca4','peach':'#e9b4b3','wish':'#ad91c3','rainbow':'#bbb0d7'}[breed])
+                    frame = sprite(stage,breed,woolly,pose,index)
                     filename = f"{prefix}-{pose}-{index}.png"
                     frame.save(out / filename)
                     if index == 0 and pose != 'walk': frame.save(out / f"{prefix}-{pose}.png")

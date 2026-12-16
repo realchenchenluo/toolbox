@@ -26,7 +26,7 @@ async function verify(browser,width,height){
     assert.ok(close&&close.y>0&&close.x+close.width<=width&&close.y+close.height<height);
     if(shots)await p.screenshot({path:shots+'/help-'+width+'-'+name+'.png'});
   }
-  await p.goto(base+'?v=20261215-guide-18',{waitUntil:'networkidle'});
+  await p.goto(base+'?v=20261216-meadow-19',{waitUntil:'networkidle'});
   await action('skip-tutorial');
   await action('rules');
   assert.equal(await p.locator('[data-help-tab]').count(),6);
@@ -60,7 +60,7 @@ async function verify(browser,width,height){
       assert.ok(await p.locator('[data-panel-view="'+k+'"].active').isVisible(),k);
     }
   }
-  await p.goto(base+'preview/?tour=1&v=20261215-preview-6',{waitUntil:'networkidle'});
+  await p.goto(base+'preview/?tour=1&v=20261216-preview-7',{waitUntil:'networkidle'});
   await open('route');await check('tour');await go('staff');
   assert.ok(await p.locator('[data-upgrade-group="staff"].active').isVisible());
   await open('breeds');await go('pen');

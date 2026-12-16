@@ -72,11 +72,11 @@
       var season=scene.getAttribute?scene.getAttribute('data-season')||'spring':'spring';var key = variant + '-' + shade + '-' + night+'-'+season;
       if (palettes[key]) return palettes[key];
       var canvas = document.createElement('canvas'); canvas.width = 12; canvas.height = 14;
-      var ctx = canvas.getContext('2d'), colors = night ? ['#35563b','#456d40','#5d8351','#7b9b61'] : ['#4f803c','#66983f','#85b34f','#a1c967'];
+      var ctx = canvas.getContext('2d'), colors = night ? ['#35563b','#456d40','#5d8351','#7b9b61'] : ['#5b9d57','#77b65e','#98ce69','#cbea80'];
       if(season==='autumn')colors=night?['#54553a','#6d6942','#8a814d','#a49c62']:['#81723d','#a68e47','#c4a752','#d5bc72'];if(season==='winter')colors=night?['#687d72','#85998b','#9faea0','#c1cbb8']:['#a2b3a0','#becbb5','#d7dfcb','#f1f3e6'];if(season==='summer'&&!night)colors=['#3f7136','#578d38','#70a344','#8dbb55'];
       function color(index) { return colors[Math.max(0, index - shade)]; }
       // Roots form one connected cluster; blades have four different, fixed silhouettes.
-      ctx.fillStyle = color(0); ctx.fillRect(1,11,10,3); ctx.fillRect(2,10,8,2);
+      ctx.fillStyle = color(0); ctx.fillRect(2,12,8,1); ctx.fillRect(3,11,6,1);
       var blades = [
         [[1,4,4],[4,0,6],[7,3,6],[10,5,7]],
         [[0,5,4],[3,2,5],[6,0,6],[9,3,7]],
@@ -84,7 +84,7 @@
         [[0,4,4],[3,0,5],[6,3,6],[9,1,7]]
       ][variant];
       blades.forEach(function (blade, i) {
-        var x = blade[0], top = blade[1], base = blade[2];
+        var x = blade[0], top = blade[1]+(season==='summer'?1:3), base = blade[2];
         for (var y = top; y < 12; y += 1) {
           var t = (y - top) / Math.max(1, 12 - top), xx = Math.round(x + (base - x) * t);
           ctx.fillStyle = color(y < top + 3 ? 3 : i % 2 ? 2 : 1);
