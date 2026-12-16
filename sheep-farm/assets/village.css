@@ -157,6 +157,28 @@ body.night-mode{background:#284256}
  .village-open .modal-card{animation:open-village .18s ease-out;}
  @keyframes open-village{from{opacity:.2;transform:translateY(8px)}}
 }
+/* Dappled meadow and split rails. The sheep always use a complete mirrored frame. */
+.pasture-card .pasture-scene{
+ background-image:radial-gradient(ellipse at 45% 42%,#ffef8c29 10%,transparent 58%,#23684227 102%),var(--turf);
+ background-size:100% 100%,256px 192px;box-shadow:inset 0 13px #32663728,inset 0 -10px #315b3333
+}
+.pasture-card .fence{height:27px;background:transparent url('./paddock-rail.png') repeat-x left bottom/192px 28px;box-shadow:none;image-rendering:pixelated;pointer-events:none}
+.pasture-card .fence-top{top:-5px}
+.pasture-card .fence-bottom{bottom:-5px}
+.pasture-card .sheep-field .sheep-emoji{filter:none}
+.pasture-card .sheep-field .sheep:before{content:"";position:absolute;bottom:2px;left:50%;width:36px;height:8px;transform:translateX(-50%);border-radius:50%;background:#2a573c40;box-shadow:0 1px #274c2921;pointer-events:none;z-index:-1}
+.pasture-card .sheep-field .sheep.young-sheep:before{width:29px}
+.pasture-card .sheep-field .interactive-grass-tuft{width:40px;height:32px}
+.pasture-card .hay-station .station-meter,.pasture-card .water-station .station-meter{border-radius:4px;border:2px solid #684735;background:#806349;box-shadow:0 0 0 2px #eec084,0 0 0 4px #865336,4px 6px #36552642}
+.hay-station .station-meter #hay-fill{background:repeating-linear-gradient(130deg,#ffe29744 0 2px,transparent 2px 8px),linear-gradient(90deg,#d98b27,#ffc44d 28%,#f6b83f 76%,#d78b24);box-shadow:inset 0 3px #fff099}
+.water-station .station-meter #water-fill{background:linear-gradient(90deg,#4baabe 8%,#8fe1e6 8% 22%,#5acee3 22% 81%,#399ec6 81%);box-shadow:inset 0 3px #e6ffff}
+.pasture-card .pasture-toolbar{background:#ffefd0;border-top:2px solid #85532d}
+.pasture-toolbar .action-buttons .action-button{border-radius:10px;border-width:2px}
+.pasture-toolbar .action-buttons .action-button:not(.primary):not(.danger){background:#bae2a2;border-color:#6b995b;color:#244e36;box-shadow:inset 0 3px #e7f8b8,0 3px #618854}
+.pasture-toolbar .action-buttons .action-button.danger.is-ready{background:#ffda9e;border-color:#ba7246;box-shadow:inset 0 3px #ffedbd,0 3px #99623b}
+.pasture-toolbar .action-buttons .action-button:active:enabled{transform:translateY(2px);box-shadow:inset 0 2px #46290b30}
+.pasture-card .village-dock{background:#fff6dd;border-top:1px solid #ddbd81}
+.compact-overview .stat-strip{background:#fff8df;border-color:#b68c53;box-shadow:0 2px #94602e50,inset 0 2px white}
 /* Ranch handbook */
 .rules-open .modal-card{height:800px;max-height:100%}
 .rules-open .help-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}

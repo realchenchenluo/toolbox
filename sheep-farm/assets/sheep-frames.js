@@ -11,12 +11,17 @@
       if(data[i+3]<180)continue;
       var r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b),avg=(r+g+b)/3;
       if(avg<145||max-min>46||r-g>37||g-b>42)continue;
-      var shade=Math.max(.62,Math.min(1.12,avg/224));
+      // The bright catchlight sits immediately beside the dark pupil in both age groups.
+      if(r===255&&g===254&&b===251&&data[i+4]===55&&data[i+5]===40&&data[i+6]===52)continue;
+      var shade=Math.max(.62,Math.min(1.13,(avg-22)/205));
       data[i]=Math.round(target[0]*shade);data[i+1]=Math.round(target[1]*shade);data[i+2]=Math.round(target[2]*shade);
       if(variant){
         var x=(i/4)%32,y=Math.floor(i/128);
-        var mark=(x+3*y)%11===0;
-        if(variant==='celestial'||variant==='myth')mark=(x*3+y*7)%19===0;
+        if(x>=18||y<7)continue;
+        var mark=(x+3*y)%13===0;
+        if(variant==='celestial'||variant==='myth'||variant==='gold'){
+          mark=Math.abs(x-11)+Math.abs(y-15)<=1||Math.abs(x-14)+Math.abs(y-20)<=1||(x===7&&y===18);
+        }
         if(variant==='tide'||variant==='reed')mark=(y+Math.floor(x/3)%2)%5===0;
         if(variant==='prism'||variant==='glacier')mark=(x+y)%6===0;
         if(variant==='blossom'||variant==='chestnut')mark=(x%6===2||x%6===3)&&y%5<=1;
@@ -51,7 +56,7 @@
       image.onload=null;image.onerror=null;
     };
     image.onerror=function(){entry.status='fallback';image.onload=null;image.onerror=null;};
-    image.src=prefix+'-sequence.png';
+    image.src=prefix+'-sequence.png?v=19';
     return entry;
   }
   function resolve(path,variant) {

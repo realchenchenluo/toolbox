@@ -1,7 +1,7 @@
 {
-  "version": "20261215-guide-18",
-  "sourceCommit": "36d6dbdf663997c0342aab446314b8d0a79ac6da",
-  "artifactSha256": "ed1152a3ad93deab47b557c2926b216b316a8c2c76cfe309676690b8e807399c",
-  "packageFiles": 140,
-  "publishedAt": "2026-12-15T23:23:05+08:00"
+  "version": "20261216-meadow-19",
+  "sourceCommit": "b8314576f80ac8d85f7361584f78eb7cae8f9de5",
+  "artifactSha256": "679a847260568898a52f19ac7ef3f452f3a6df2d2108e518951a5f9c2a3a1169",
+  "packageFiles": 141,
+  "publishedAt": "2026-12-16T13:13:07+08:00"
 }
